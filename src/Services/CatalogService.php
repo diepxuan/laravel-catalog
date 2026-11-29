@@ -19,13 +19,23 @@ use Diepxuan\Catalog\Models\Simba\SysLanguage;
 use Diepxuan\Catalog\Models\Simba\SysUserInfo;
 use Diepxuan\Catalog\Models\User;
 use Diepxuan\Simba\StoredProcedures\AsGLGetDMTK;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 class CatalogService
 {
     protected ?SysLanguage $sysLanguage = null;
-    protected ?User $user = null;
+
+    /**
+     * User đang đăng nhập — kiểu do `config('auth.providers.users.model')` quyết
+     * định (hiện là `App\Models\User`, KHÔNG phải `Catalog\Models\User`).
+     *
+     * Khai báo `Authenticatable` thay vì `Catalog\Models\User` để không vỡ khi
+     * config/auth trỏ model khác — đây chính là lỗi từng làm API `/me` trả
+     * company = null (TypeError bị nuốt im lặng).
+     */
+    protected ?Authenticatable $user = null;
     protected ?SysUserInfo $simbaUser = null;
     protected bool $simbaUserResolved = false; // true = đã resolve (hit hoặc skip), tránh work lại
     protected ?SysCompany $company = null;
@@ -40,7 +50,7 @@ class CatalogService
         // \Debugbar::info('ReportService instance đã được khởi tạo với ID: ' . $this->id);
     }
 
-    public function user(): ?User
+    public function user(): ?Authenticatable
     {
         // Re-resolve nếu user thay đổi (login mới, logout) - reset cache
         // để tránh stale data khi switch user trong cùng request lifecycle.
@@ -111,7 +121,9 @@ class CatalogService
             return;
         }
 
-        if (! $laravelUser->simbaLink) {
+        // Model trong config/auth có thể không dùng trait HasSimbaLink
+        // (vd App\Models\User cũ) -> phải kiểm tra thay vì giả định.
+        if (!method_exists($laravelUser, 'simbaLink') || ! $laravelUser->simbaLink) {
             // Đã login nhưng chưa bind Simba - skip silent. Đây là expected
             // flow cho user dev/SSO-only, không phải lỗi. Không log để tránh
             // spam (mỗi request có thể kéo theo nhiều lần gọi simbaUser()).

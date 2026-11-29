@@ -8,23 +8,23 @@ declare(strict_types=1);
  * @author     Tran Ngoc Duc <ductn@diepxuan.com>
  * @author     Tran Ngoc Duc <caothu91@gmail.com>
  *
- * @lastupdate 2025-05-31 09:32:58
+ * @lastupdate 2026-11-29
  */
 
 namespace Diepxuan\Catalog\Models;
 
 use App\Models\User as Model;
-use Diepxuan\Catalog\Models\Simba\SysUserInfo;
+use Diepxuan\Catalog\Models\Concerns\HasSimbaLink;
 
+/**
+ * Model User tầng Catalog.
+ *
+ * Logic liên kết Simba (`simbaLink`, `getSimbaUser`) đã tách sang trait
+ * `Concerns\HasSimbaLink` để `App\Models\User` cũng dùng được — xem
+ * docblock của trait. Giữ trait ở đây để mọi code cũ đang type-hint
+ * `Diepxuan\Catalog\Models\User` không đổi hành vi.
+ */
 class User extends Model
 {
-    public function simbaLink()
-    {
-        return $this->hasOne(UserLink::class, 'laravel_user_id');
-    }
-
-    public function getSimbaUser()
-    {
-        return SysUserInfo::find(optional($this->simbaLink)->simba_user_id);
-    }
+    use HasSimbaLink;
 }
