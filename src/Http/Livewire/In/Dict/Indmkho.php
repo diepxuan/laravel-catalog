@@ -13,7 +13,8 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\In\Dict;
 
-use Diepxuan\Simba\StoredProcedures\AsINGetDMKHO;
+use Diepxuan\Catalog\Queries\In\Dict\IndmkhoQuery;
+use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -24,13 +25,11 @@ class Indmkho extends Component
     public $pStruct;
     protected $inDmKhos;
 
-    public function mount(): void
+    public function mount(IndmkhoQuery $query): void
     {
-        $collection = AsINGetDMKHO::call([
-            'pMa_Cty' => \CatalogService::company()->id,
-            'pMa_kho' => $this->pMa_kho ?? null,
-            'pStruct' => $this->pStruct ?? null,
-        ]);
+        // Dùng CHUNG Query với API `/api/v1/in/dict/indmkho` — nghiệp vụ
+        // "lấy danh sách kho" chỉ tồn tại một chỗ (IndmkhoQuery).
+        $collection = $query->list($this->pMa_kho ?? null, SModel::CTY);
 
         $this->inDmKhos = $collection instanceof Collection
             ? $collection

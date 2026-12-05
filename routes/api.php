@@ -60,5 +60,59 @@ Route::prefix('v1')->group(static function (): void {
 
         // Ngữ cảnh user: công ty, danh sách công ty, năm làm việc.
         Route::get('me', MeController::class)->name('api.me');
+
+        /*
+        |------------------------------------------------------------------
+        | Tự động đăng ký route cho controller đặt ĐÚNG convention
+        |------------------------------------------------------------------
+        | ĐỐI XỨNG 1-1 với web (xem routes/web.php — cùng cơ chế):
+        |
+        |   Web: src/Http/Livewire/{Module}/{Kind}/{PascalSlug}.php
+        |        -> route {module}.{kind}.{slug}
+        |        -> uri   /simba/{module}/{kind}/{slug}
+        |
+        |   API: src/Http/Api/V1/{Module}/{Kind}/{PascalSlug}Controller.php
+        |        -> route api.v1.{module}.{kind}.{slug}
+        |        -> uri   /api/v1/{module}/{kind}/{slug}
+        |
+        | Nhờ vậy: mỗi danh mục/chứng từ chỉ cần THÊM FILE controller, không
+        | phải sửa routes/api.php -> nhiều PR song song không conflict.
+        |
+        | Controller có method `show()` tự động có thêm route {slug}/{id}.
+        */
+        $apiRoot = __DIR__ . '/../src/Http/Api/V1';
+        $kindSegments = ['Dict' => 'dict', 'Vch' => 'vch', 'Rpt' => 'rpt', 'Proc' => 'proc'];
+
+        foreach ($kindSegments as $kindDir => $kind) {
+            foreach (glob($apiRoot . '/*/' . $kindDir, GLOB_ONLYDIR) ?: [] as $moduleDir) {
+                $module = strtolower(basename(\dirname($moduleDir)));
+
+                foreach (glob($moduleDir . '/*Controller.php') ?: [] as $file) {
+                    $class = basename($file, '.php');
+                    $slug = strtolower(preg_replace('/Controller$/', '', $class));
+
+                    $fqcn = 'Diepxuan\\Catalog\\Http\\Api\\V1\\'
+                        . ucfirst($module) . '\\' . $kindDir . '\\' . $class;
+
+                    if (!class_exists($fqcn)) {
+                        continue;
+                    }
+
+                    $base = "api.v1.{$module}.{$kind}.{$slug}";
+
+                    // index: GET /api/v1/{module}/{kind}/{slug}
+                    Route::get("{$module}/{$kind}/{$slug}", [$fqcn, 'index'])->name($base);
+
+                    // show: GET /api/v1/{module}/{kind}/{slug}/{id} — nếu controller có method show
+                    if (method_exists($fqcn, 'show')) {
+                        // Tham số {id} không chứa '/' — mã kho/hàng/đối tượng.
+                        Route::get("{$module}/{$kind}/{$slug}/{id}", [$fqcn, 'show'])
+                            ->where('id', '[^/]+')
+                            ->name($base . '.show')
+                        ;
+                    }
+                }
+            }
+        }
     });
 });
