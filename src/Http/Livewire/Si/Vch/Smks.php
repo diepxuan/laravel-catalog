@@ -7,7 +7,6 @@ namespace Diepxuan\Catalog\Http\Livewire\Si\Vch;
 use Carbon\CarbonImmutable;
 use Diepxuan\Catalog\Models\System;
 use Diepxuan\Catalog\Models\SystemConfig;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AssiUpd_ks;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
@@ -152,24 +151,26 @@ class Smks extends Component
             return $this->normalizeCompanyCode((string) $companyCode);
         }
 
-        try {
-            $company = \CatalogService::company();
+        // KHÔNG fallback hằng số: `CatalogService::company()` đã tự chuẩn hoá
+        // session nhiễm int và trả mã đúng độ dài NVARCHAR(3). Nếu vẫn không có
+        // công ty thì trả rỗng để UI báo lỗi thay vì âm thầm dùng '001'.
+        $company = \CatalogService::company();
 
-            return $this->normalizeCompanyCode((string) ($company->ma_cty ?? $company->id ?? SModel::CTY));
-        } catch (\Throwable) {
-            return SModel::CTY;
-        }
+        return null === $company
+            ? ''
+            : $this->normalizeCompanyCode((string) ($company->ma_cty ?? $company->id ?? ''));
     }
 
     private function normalizeCompanyCode(string $companyCode): string
     {
         $companyCode = trim($companyCode);
 
+        // Bảo toàn leading zero theo cột NVARCHAR(3): '1' -> '001'.
         if (ctype_digit($companyCode) && \strlen($companyCode) < 3) {
             return str_pad($companyCode, 3, '0', STR_PAD_LEFT);
         }
 
-        return $companyCode ?: SModel::CTY;
+        return $companyCode;
     }
 
     private function currentFinancialYear(): int

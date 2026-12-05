@@ -165,16 +165,50 @@ class CatalogService
             return $this->company = null;
         }
 
-        $ma_cty = session('selected_company', '001');
+        $ma_cty = $this->selectedCompanyCode();
         $this->company = $ma_cty
             ? $companies->firstWhere('ma_cty', $ma_cty)
             : $companies->first();
 
         if ($this->company) {
-            session(['selected_company' => $this->company->ma_cty]);
+            // Luôn ghi lại dưới dạng CHUỖI — bảo toàn leading zero ('001').
+            // Trước đây ghi `$this->company->ma_cty` khi model cast int nên
+            // session bị nhiễm int 1, các lần sau đọc lại vẫn sai.
+            session(['selected_company' => (string) $this->company->ma_cty]);
         }
 
         return $this->company;
+    }
+
+    /**
+     * Mã công ty đang chọn trong session, chuẩn hoá về CHUỖI.
+     *
+     * `ma_cty` là NVARCHAR(3) nên '001' phải giữ nguyên chuỗi. Session cũ có
+     * thể đang chứa int 1 (di sản của lỗi cast khóa chính trước đây) — hàm
+     * này migrate tại chỗ: đọc int 1 thì trả '001' và ghi đè lại session.
+     */
+    protected function selectedCompanyCode(): ?string
+    {
+        $raw = session('selected_company');
+
+        if (null === $raw || '' === $raw) {
+            return null;
+        }
+
+        $code = (string) $raw;
+
+        // Session nhiễm int (1) -> khôi phục leading zero theo độ dài cột
+        // NVARCHAR(3): '1' thành '001'.
+        if (is_int($raw) || ctype_digit($code)) {
+            $code = str_pad($code, 3, '0', STR_PAD_LEFT);
+        }
+
+        // Ghi đè session nếu giá trị đã đổi -> tự khỏi sau 1 lần đọc.
+        if ($code !== $raw) {
+            session(['selected_company' => $code]);
+        }
+
+        return $code;
     }
 
     /**

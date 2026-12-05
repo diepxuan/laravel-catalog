@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Queries\In\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
+use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
 use Diepxuan\Simba\StoredProcedures\AsINGetDMKHO;
 use Illuminate\Support\Collection;
 
@@ -33,16 +33,32 @@ use Illuminate\Support\Collection;
  */
 final class IndmkhoQuery
 {
+    use ResolvesCompany;
+
     /**
+     * Danh sách kho của MỘT công ty.
+     *
+     * KHÔNG có fallback hằng số. Trước đây hàm này fallback `SModel::CTY`
+     * ('001') nên web/API luôn đọc công ty 001 dù user thuộc công ty khác, và
+     * che giấu trường hợp chưa xác định được công ty.
+     *
+     * `$maCty` null thì lấy từ `CatalogService` (session); nếu cả hai đều rỗng
+     * thì Query ném exception thay vì đoán.
+     *
+     * @param null|string $maCty Mã công ty NVARCHAR(3), vd '001' (null = session)
      * @param null|string $maKho Lọc theo mã kho (null = tất cả)
-     * @param null|string $maCty Mã công ty (null = công ty hiện tại)
      *
      * @return Collection<int, object>
      */
-    public function list(?string $maKho = null, ?string $maCty = null): Collection
+    public function list(?string $maCty = null, ?string $maKho = null): Collection
     {
+        $companyCode = $this->resolveCompanyCode($maCty);
+
+        // Không cho client truyền `ma_cty` tuỳ ý để đọc dữ liệu công ty khác.
+        $this->assertCompanyAccess($companyCode);
+
         return AsINGetDMKHO::call([
-            'pMa_Cty' => $maCty ?? SModel::CTY,
+            'pMa_Cty' => $companyCode,
             'pMa_kho' => $maKho,
             'pStruct' => null,
         ]);
@@ -64,7 +80,7 @@ final class IndmkhoQuery
             return null;
         }
 
-        foreach ($this->list($maKho, $maCty) as $row) {
+        foreach ($this->list($maCty, $maKho) as $row) {
             $code = strtoupper(trim((string) $this->value($row, 'ma_kho')));
 
             if ($code === $target) {

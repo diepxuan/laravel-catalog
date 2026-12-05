@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Http\Livewire\In\Dict;
 
 use Diepxuan\Catalog\Queries\In\Dict\IndmkhoQuery;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Support\Collection;
 use Illuminate\View\View;
 use Livewire\Component;
@@ -29,7 +28,8 @@ class Indmkho extends Component
     {
         // Dùng CHUNG Query với API `/api/v1/in/dict/indmkho` — nghiệp vụ
         // "lấy danh sách kho" chỉ tồn tại một chỗ (IndmkhoQuery).
-        $collection = $query->list($this->pMa_kho ?? null, SModel::CTY);
+        // Không truyền ma_cty -> Query đọc công ty từ session qua CatalogService.
+        $collection = $query->list(null, $this->pMa_kho ?? null);
 
         $this->inDmKhos = $collection instanceof Collection
             ? $collection

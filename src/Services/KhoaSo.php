@@ -15,7 +15,6 @@ namespace Diepxuan\Catalog\Services;
 
 use Carbon\CarbonImmutable;
 use Diepxuan\Catalog\Models\SystemConfig;
-use Diepxuan\Simba\SModel\SModel;
 use Throwable;
 
 /**
@@ -174,24 +173,40 @@ class KhoaSo
         return $this->normalizeCompanyCode(null);
     }
 
+    /**
+     * Chuẩn hoá mã công ty về CHUỖI đúng độ dài cột NVARCHAR(3).
+     *
+     * Trước đây hàm này fallback về `SModel::CTY` ('001') khi không có công ty
+     * -> che giấu lỗi thay vì báo. Nay bắt buộc phải resolve được mã công ty;
+     * nếu không, ném exception để lộ sớm vấn đề (fail-fast) thay vì âm thầm
+     * ghi sổ cho một công ty tình cờ.
+     */
     protected function normalizeCompanyCode(?string $maCty): string
     {
         if (null === $maCty || '' === trim($maCty)) {
-            try {
-                $company = \CatalogService::company();
-                $maCty   = (string) ($company->ma_cty ?? $company->id ?? SModel::CTY);
-            } catch (Throwable) {
-                $maCty = (string) (session('selected_company') ?: SModel::CTY);
+            $company = \CatalogService::company();
+
+            if (null === $company) {
+                throw new KhoaSoException(
+                    'Không xác định được mã công ty: user chưa liên kết SimbaERP.'
+                );
             }
+
+            $maCty = (string) ($company->ma_cty ?? $company->id ?? '');
         }
 
         $maCty = trim($maCty);
 
+        // Bảo toàn leading zero: '1' -> '001' (cột NVARCHAR(3)).
         if (ctype_digit($maCty) && \strlen($maCty) < 3) {
-            return str_pad($maCty, 3, '0', STR_PAD_LEFT);
+            $maCty = str_pad($maCty, 3, '0', STR_PAD_LEFT);
         }
 
-        return '' !== $maCty ? $maCty : SModel::CTY;
+        if ('' === $maCty) {
+            throw new KhoaSoException('Mã công ty rỗng — không thể thao tác khóa sổ.');
+        }
+
+        return $maCty;
     }
 
     protected function normalizeDate(?string $value): ?string

@@ -37,7 +37,8 @@ class CompanySelector extends Component
             return;
         }
 
-        session(['selected_company' => $company->ma_cty]);
+        // Ép chuỗi: ma_cty là NVARCHAR(3), phải giữ '001' chứ không phải int 1.
+        session(['selected_company' => (string) $company->ma_cty]);
 
         $this->selectedCompany = (string) $company->ma_cty;
         $this->statusMessage   = __('Đã chọn đơn vị :company.', ['company' => $company->ten_cty ?? $company->ma_cty]);

@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Services;
 
 use Diepxuan\Simba\Models\SiDmCt;
-use Diepxuan\Simba\SModel\SModel;
 
 final class SimbaVoucherMetadata
 {
@@ -62,12 +61,21 @@ final class SimbaVoucherMetadata
         return '' === trim($source) ? '' : strtoupper($source);
     }
 
+    /**
+     * Mã công ty hiện tại — KHÔNG fallback hằng số.
+     *
+     * Trước đây fallback `SModel::CTY` ('001') khiến code chạy như thể luôn có
+     * công ty, che giấu trường hợp user chưa liên kết SimbaERP. Nay trả chuỗi
+     * rỗng để caller tự xử lý (metadata chỉ cần đọc, không ghi dữ liệu).
+     */
     private static function companyCode(): string
     {
-        if (class_exists(\CatalogService::class) && method_exists(\CatalogService::class, 'company')) {
-            return (string) (\CatalogService::company()?->ma_cty ?? SModel::CTY);
+        if (!class_exists(\CatalogService::class) || !method_exists(\CatalogService::class, 'company')) {
+            return '';
         }
 
-        return SModel::CTY;
+        $company = \CatalogService::company();
+
+        return null === $company ? '' : (string) $company->ma_cty;
     }
 }
