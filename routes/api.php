@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Diepxuan\Catalog\Http\Api\V1\AuthController;
 use Diepxuan\Catalog\Http\Api\V1\MeController;
+use Diepxuan\Catalog\Http\Api\V1\System\MenuController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +61,19 @@ Route::prefix('v1')->group(static function (): void {
 
         // Ngữ cảnh user: công ty, danh sách công ty, năm làm việc.
         Route::get('me', MeController::class)->name('api.me');
+
+        /*
+        |------------------------------------------------------------------
+        | Menu SimbaERP — app dựng sidebar
+        |------------------------------------------------------------------
+        | Khai báo tay vì `System` không thuộc các kind tự động
+        | (Dict/Vch/Rpt/Proc). Đối xứng với web `System\SimbaErpMenus`.
+        */
+        Route::get('system/menu', [MenuController::class, 'index'])->name('api.system.menu');
+        Route::get('system/menu-stats', [MenuController::class, 'stats'])->name('api.system.menu.stats');
+        Route::get('system/menu/{menuid}', [MenuController::class, 'show'])
+            ->where('menuid', '[0-9.]+')
+            ->name('api.system.menu.show');
 
         /*
         |------------------------------------------------------------------
