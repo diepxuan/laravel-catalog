@@ -151,6 +151,7 @@ class Sovchso3Edit extends Component
 
         $this->pSo_ct = AsGetSoCt::call([
             'pMa_ct'   => self::MA_CT,
+            'pMa_Cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pNgay_Ct' => $this->pNgay_ct,
         ]);
     }

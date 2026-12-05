@@ -1,6 +1,6 @@
 <div class="w-full">
     <x-head-title>{{ 'Khế ước - ' . ('create' === $mode ? 'Thêm' : 'Sửa') }}</x-head-title>
-    <x-slot name="header"><div class="flex items-center justify-between"><h2 class="text-xl font-semibold text-gray-800">{{ 'create' === $mode ? 'Thêm khế ước' : 'Sửa khế ước' }}</h2><a href="{{ route('ca.kheuoc') }}" class="rounded-md bg-gray-500 px-4 py-2 text-sm text-white hover:bg-gray-600">← Quay lại</a></div></x-slot>
+    <x-slot name="header"><div class="flex items-center justify-between"><h2 class="text-xl font-semibold text-gray-800">{{ 'create' === $mode ? 'Thêm khế ước' : 'Sửa khế ước' }}</h2><a href="{{ route('ca.dict.cadmku') }}" class="rounded-md bg-gray-500 px-4 py-2 text-sm text-white hover:bg-gray-600">← Quay lại</a></div></x-slot>
     <div class="mt-6 max-w-5xl rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
         <form wire:submit="submit" class="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div><label class="block text-sm font-medium">Mã KU *</label><input wire:model="pMa_ku" {{ 'edit' === $mode ? 'readonly' : '' }} class="mt-1 w-full rounded-md border-gray-300 text-sm {{ 'edit' === $mode ? 'bg-gray-100' : '' }}" />@error('pMa_ku')<p class="text-sm text-red-600">{{ $message }}</p>@enderror</div>
@@ -23,7 +23,7 @@
             <div><label class="block text-sm font-medium">TK CP phân bổ</label><input wire:model="pTk_cp_pt" class="mt-1 w-full rounded-md border-gray-300 text-sm" /></div>
             <div class="md:col-span-3"><label class="block text-sm font-medium">Ghi chú</label><textarea wire:model="pGhi_chu" rows="3" class="mt-1 w-full rounded-md border-gray-300 text-sm"></textarea></div>
             <div class="md:col-span-3 flex items-center"><input id="pKsd" type="checkbox" wire:model="pKsd" class="h-4 w-4 rounded border-gray-300 text-blue-600" /><label for="pKsd" class="ml-2 text-sm">Khóa sử dụng</label></div>
-            <div class="md:col-span-3 flex justify-end gap-3"><a href="{{ route('ca.kheuoc') }}" class="rounded-md bg-white px-4 py-2 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">Hủy</a><button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">Lưu</button></div>
+            <div class="md:col-span-3 flex justify-end gap-3"><a href="{{ route('ca.dict.cadmku') }}" class="rounded-md bg-white px-4 py-2 text-sm text-gray-700 ring-1 ring-gray-300 hover:bg-gray-50">Hủy</a><button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500">Lưu</button></div>
         </form>
     </div>
 </div>

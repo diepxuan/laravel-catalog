@@ -135,6 +135,7 @@ class Povchpo3Edit extends Component
             // Sinh so chung tu moi qua SP AsGetSoCt
             $this->pSo_ct = AsGetSoCt::call([
                 'pMa_ct' => self::MA_CT,
+                'pMa_Cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pNgay_Ct' => $this->pNgay_ct,
             ]);
         }

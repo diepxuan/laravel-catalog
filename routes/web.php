@@ -22,8 +22,6 @@ use Diepxuan\Catalog\Http\Livewire\So\Dict\Ardmkh as SoArdmkh;
 use Diepxuan\Catalog\Http\Livewire\So\Dict\ArdmkhForm as SoArdmkhForm;
 use Diepxuan\Catalog\Http\Livewire\Ca\Dict\Ardmkh as CaArdmkh;
 use Diepxuan\Catalog\Http\Livewire\Ca\Dict\ArdmkhForm as CaArdmkhForm;
-use Diepxuan\Catalog\Http\Livewire\Ca\Dict\Kheuoc;
-use Diepxuan\Catalog\Http\Livewire\Ca\Dict\KheuocEdit;
 use Diepxuan\Catalog\Http\Livewire\Ca\Rpt\Chi as CaRptChi;
 use Diepxuan\Catalog\Http\Livewire\Ca\Rpt\Nganhang as CaRptNganhang;
 use Diepxuan\Catalog\Http\Livewire\Ca\Rpt\Thu as CaRptThu;
@@ -82,8 +80,7 @@ Route::middleware([CorpAutoLogin::class])->group(static function (): void {
         ;
 
         $sourceRoutes = [
-            // Component đã chuẩn hóa namespace (Ca\Dict\Kheuoc) và sẵn sàng; cần bật menu trong sysMenu trước.
-            ['uri' => 'si/vch/year', 'name' => 'si.vch.year', 'module' => 'si', 'kind' => 'vch', 'slug' => 'year', 'component' => YearSelector::class],
+                        ['uri' => 'si/vch/year', 'name' => 'si.vch.year', 'module' => 'si', 'kind' => 'vch', 'slug' => 'year', 'component' => YearSelector::class],
             // Man phan quyen nhom: co tham so {group} nen khong auto-register duoc
             // (auto-register chi sinh route khong tham so). Xem task 434.
             // Man phan quyen: KHONG co tham so — tu chon nhom bang dropdown trong form

@@ -55,8 +55,8 @@
             @endif
         </div>
 
-        <livewire:catalog::ca.vch.baono.phieubaono :stt-rec="$editingSttRec"
-            wire:key="phieubaono-{{ $editingSttRec ?: 'new' }}" />
+        <livewire:catalog::ca.vch.cavchca4-edit :stt-rec="$editingSttRec"
+            wire:key="cavchca4-edit-{{ $editingSttRec ?: 'new' }}" />
     </div>
 
     <!-- Filter and Data Section -->

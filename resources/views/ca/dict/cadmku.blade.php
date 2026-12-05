@@ -3,7 +3,7 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <div><h2 class="text-xl font-semibold text-gray-800">Danh mục khế ước</h2><p class="text-sm text-gray-500">CADMKU - quản lý khế ước vay</p></div>
-            <a href="{{ route('ca.kheuoc.create') }}" class="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">+ Thêm</a>
+            <a href="{{ route('ca.dict.cadmku.create') }}" class="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">+ Thêm</a>
         </div>
     </x-slot>
     <div class="mt-4 flex items-center gap-4">
@@ -22,7 +22,7 @@
                         <td class="border-b px-3 py-2">{{ $it->so_ku }}</td>
                         <td class="border-b px-3 py-2">{{ $it->ngay_vay }}</td>
                         <td class="border-b px-3 py-2 text-right">{{ number_format($it->tien, 0, ',', '.') }}</td>
-                        <td class="border-b px-3 py-2 text-right"><div class="flex justify-end gap-2"><a href="{{ route('ca.kheuoc.edit', $it->ma_ku) }}" class="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-700 hover:bg-yellow-200">Sửa</a><button wire:click="deleteItem('{{ $it->ma_ku }}')" wire:confirm="Bạn có chắc chắn muốn xóa khế ước {{ $it->ma_ku }}?" class="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Xóa</button></div></td>
+                        <td class="border-b px-3 py-2 text-right"><div class="flex justify-end gap-2"><a href="{{ route('ca.dict.cadmku.edit', $it->ma_ku) }}" class="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-700 hover:bg-yellow-200">Sửa</a><button wire:click="deleteItem('{{ $it->ma_ku }}')" wire:confirm="Bạn có chắc chắn muốn xóa khế ước {{ $it->ma_ku }}?" class="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Xóa</button></div></td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="px-3 py-8 text-center text-gray-500">Không tìm thấy khế ước.</td></tr>

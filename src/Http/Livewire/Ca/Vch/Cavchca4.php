@@ -122,7 +122,7 @@ class Cavchca4 extends Component
      */
     public function render()
     {
-        // diepxuan/laravel-catalog/resources/views/cash/nganhang/baono.blade.php
+        // diepxuan/laravel-catalog/resources/views/ca/vch/cavchca4.blade.php
         return view('catalog::ca.vch.cavchca4', [
             'glCts' => $this->glCts,
         ])->layout('catalog::layouts.app');
