@@ -23,11 +23,11 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Class PhieubaonoTest
+ * Class Cavchca4EditTest
  *
  * Unit tests cho component Cavchca4Edit
  *
- * @package Diepxuan\Catalog\Tests\Unit\Http\Livewire\Cash\Nganhang\Baono
+ * @package Diepxuan\Catalog\Tests\Unit\Http\Livewire\Ca\Vch
  */
 class Cavchca4EditTest extends TestCase
 {
@@ -50,7 +50,7 @@ class Cavchca4EditTest extends TestCase
         Livewire::test(Cavchca4Edit::class)
             ->assertSet('pMa_Nt', 'VND')
             ->assertSet('pTy_Gia', 1)
-            ->assertSet('pTk_Co', Phieubaono::DEFAULT_TK_CO)
+            ->assertSet('pTk_Co', Cavchca4Edit::DEFAULT_TK_CO)
             ->assertOk();
     }
 
@@ -59,10 +59,10 @@ class Cavchca4EditTest extends TestCase
      */
     public function test_constants_are_defined(): void
     {
-        $this->assertEquals('CA4', Phieubaono::MA_CT);
-        $this->assertEquals(11217, Phieubaono::DEFAULT_TK_CO);
-        $this->assertEquals('VND', Phieubaono::DEFAULT_MA_NT);
-        $this->assertEquals(1, Phieubaono::DEFAULT_TY_GIA);
+        $this->assertEquals('CA4', Cavchca4Edit::MA_CT);
+        $this->assertEquals(11217, Cavchca4Edit::DEFAULT_TK_CO);
+        $this->assertEquals('VND', Cavchca4Edit::DEFAULT_MA_NT);
+        $this->assertEquals(1, Cavchca4Edit::DEFAULT_TY_GIA);
     }
 
     /**
@@ -229,7 +229,7 @@ class Cavchca4EditTest extends TestCase
             ->assertHasErrors(['pMa_Kh' => 'required']);
 
         // Kiểm tra message tiếng Việt có trong rules
-        $component = new Phieubaono();
+        $component = new Cavchca4Edit();
         $this->assertArrayHasKey('pMa_Kh.required', $component->getRules());
     }
 
