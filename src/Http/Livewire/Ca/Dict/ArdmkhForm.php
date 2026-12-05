@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Http\Livewire\Ca\Dict;
 
 use Diepxuan\Catalog\Http\Livewire\Po\Dict\ArdmkhForm as BaseForm;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsARGetDMKH;
 use Diepxuan\Simba\StoredProcedures\AsARInsDMKH;
 use Diepxuan\Simba\StoredProcedures\AsARUpdDMKH;
@@ -166,7 +165,7 @@ class ArdmkhForm extends BaseForm
 
         try {
             $result = $procedureClass::call([
-                'pMa_cty' => SModel::CTY,
+                'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_kh' => $maKh,
                 'pLoai' => '1',
                 'pTen_kh' => $this->stringValue($this->ten_kh),

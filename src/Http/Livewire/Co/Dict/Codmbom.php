@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Co\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsCOGetDMCoBomCT;
 use Diepxuan\Simba\StoredProcedures\AsCOGetDMCoBomPH;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
@@ -54,7 +53,7 @@ class Codmbom extends Component
 
     protected function getHeadersPaginated(): LengthAwarePaginatorContract
     {
-        $rows = AsCOGetDMCoBomPH::call(['pMa_cty' => SModel::CTY, 'pma_spct' => '']);
+        $rows = AsCOGetDMCoBomPH::call(['pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(), 'pma_spct' => '']);
         $rows = $rows->map(static fn ($item) => (object) [
             'ma_spct'       => $item->ma_spct ?? $item->MA_SPCT ?? '',
             'ten_spct'      => $item->ten_spct ?? $item->TEN_SPCT ?? '',
@@ -76,7 +75,7 @@ class Codmbom extends Component
             return collect();
         }
 
-        return AsCOGetDMCoBomCT::call(['pMa_cty' => SModel::CTY, 'pma_spct' => $this->selectedMaSpct, 'pMa_vt' => ''])
+        return AsCOGetDMCoBomCT::call(['pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(), 'pma_spct' => $this->selectedMaSpct, 'pMa_vt' => ''])
             ->map(static fn ($item) => (object) [
                 'ma_vt'    => $item->ma_vt ?? $item->MA_VT ?? '',
                 'ten_vt'   => $item->ten_vt ?? $item->TEN_VT ?? '',

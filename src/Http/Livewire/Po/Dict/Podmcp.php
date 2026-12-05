@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Po\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsPOGetDMCP;
 use Illuminate\Support\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
@@ -50,7 +49,7 @@ class Podmcp extends Component
     protected function getItemsPaginated(): LengthAwarePaginatorContract
     {
         $results = AsPOGetDMCP::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_cp'  => '' !== $this->search ? $this->search : null,
             'pStruct' => '0',
         ]);

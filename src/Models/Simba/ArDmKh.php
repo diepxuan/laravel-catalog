@@ -15,7 +15,6 @@ namespace Diepxuan\Catalog\Models\Simba;
 
 use Diepxuan\Catalog\Models\Concerns\HasArDmKhCategories;
 use Diepxuan\Simba\Models\ArDmKh as SimbaModel;
-use Diepxuan\Simba\SModel\SModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -30,10 +29,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ArDmKh extends SimbaModel
 {
     use HasArDmKhCategories;
-    /**
-     * Company constant.
-     */
-    public const CTY = SModel::CTY;
 
     /**
      * Quan hệ với GlCt (chi tiết sổ cái).
@@ -83,7 +78,7 @@ class ArDmKh extends SimbaModel
     public function getSoduKh(array $params): float
     {
         $params = [
-            'pMa_Cty' => $params['pMa_Cty'] ?? static::CTY,
+            'pMa_Cty' => $params['pMa_Cty'] ?? \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_Kh'  => $params['pMa_Kh'] ?? $this->ma_kh,
             'pTk'     => $params['pTk'],
             'pNgay'   => $params['pNgay'] ?? now()->toDateString(),

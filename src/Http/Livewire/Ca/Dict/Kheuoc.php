@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Ca\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsCADelDMKU;
 use Diepxuan\Simba\StoredProcedures\AsCAGetDMKU;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
@@ -45,7 +44,7 @@ class Kheuoc extends Component
     {
         try {
             AsCADelDMKU::call([
-                'pMa_cty' => SModel::CTY,
+                'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_ku'  => $maKu,
             ]);
             $this->dispatch('success', message: 'Đã xóa khế ước ' . $maKu);

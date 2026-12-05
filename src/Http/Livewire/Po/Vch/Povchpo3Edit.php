@@ -16,7 +16,6 @@ namespace Diepxuan\Catalog\Http\Livewire\Po\Vch;
 use Diepxuan\Catalog\Services\KhoaSo;
 use Diepxuan\Catalog\Services\KhoaSoException;
 use Diepxuan\Simba\Models\ArDmKh;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsGetDMHTTT;
 use Diepxuan\Simba\StoredProcedures\AsGetSoCt;
 use Diepxuan\Simba\StoredProcedures\AsGetSttRec;
@@ -144,7 +143,7 @@ class Povchpo3Edit extends Component
     public function loadInvoice(string $stt_rec): void
     {
         $result = AsPOGetPO3::callWithDataSets([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec' => $stt_rec,
         ]);
 
@@ -303,7 +302,7 @@ class Povchpo3Edit extends Component
         }
 
         $rows = AsGetDMHTTT::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_httt' => $ma_httt,
             'pModuleid' => 'PO',
             'pStruct' => '0',
@@ -416,7 +415,7 @@ class Povchpo3Edit extends Component
         }
 
         $rows = AsINGetDMVT::call([
-            'pMa_cty'   => SModel::CTY,
+            'pMa_cty'   => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_vt'    => $maVt,
             'pStruct'   => '0',
             'pLanguage' => 'vi-VN',
@@ -459,7 +458,7 @@ class Povchpo3Edit extends Component
         }
 
         $rows = AsINGetDMKHO::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_kho' => $maKho,
             'pStruct' => '0',
         ]);
@@ -645,7 +644,7 @@ class Povchpo3Edit extends Component
 
         try {
             $result = AsPODeletePO3::call([
-                'pMa_cty'  => SModel::CTY,
+                'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pStt_rec' => $this->pStt_rec,
             ]);
             $this->assertProcedureSuccess($result);
@@ -674,7 +673,7 @@ class Povchpo3Edit extends Component
         }
 
         $sttRecResult = AsGetSttRec::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_ct' => self::MA_CT,
         ]);
 

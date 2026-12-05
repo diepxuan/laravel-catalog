@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Ca\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsCAGetDMKU;
 use Diepxuan\Simba\StoredProcedures\AsCAInsDMKU;
 use Diepxuan\Simba\StoredProcedures\AsCAUpdDMKU;
@@ -85,7 +84,7 @@ class KheuocEdit extends Component
     {
         $this->validate();
         $params = [
-            'pMa_cty'    => SModel::CTY, 'pMa_ku' => $this->pMa_ku, 'pTen_ku' => $this->pTen_ku, 'pSo_ku' => $this->pSo_ku,
+            'pMa_cty'    => \Diepxuan\Catalog\Support\CompanyCode::current(), 'pMa_ku' => $this->pMa_ku, 'pTen_ku' => $this->pTen_ku, 'pSo_ku' => $this->pSo_ku,
             'pNgay_vay'  => $this->pNgay_vay, 'pNgay_ky' => $this->pNgay_ky, 'pThoi_han' => $this->pThoi_han,
             'pTinh_theo' => $this->pTinh_theo, 'pPhuong_phap' => $this->pPhuong_phap, 'pKy_tt_goc' => $this->pKy_tt_goc,
             'pKy_tt_lai' => $this->pKy_tt_lai, 'pNgay_dh' => $this->pNgay_dh, 'pMa_hd' => $this->pMa_hd, 'pMa_nt' => $this->pMa_nt,

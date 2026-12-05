@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Po\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsARGetDMKH;
 use Diepxuan\Support\Collection;
 use Illuminate\View\View;
@@ -35,7 +34,7 @@ class Ardmkh extends Component
 
     public function mount(): void
     {
-        $this->maCty = SModel::CTY;
+        $this->maCty = \Diepxuan\Catalog\Support\CompanyCode::optional();
         $this->rows  = $this->loadAllRows();
     }
 

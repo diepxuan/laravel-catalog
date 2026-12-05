@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Component;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsPOGetDMCP;
 use Diepxuan\Catalog\Http\Livewire\Component\Concerns\HasKsdFilter;
 use Illuminate\Contracts\View\View;
@@ -136,7 +135,7 @@ class InputChiphi extends Component
         }
 
         $rows = AsPOGetDMCP::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_cp' => null,
             'pStruct' => '0',
         ])->all();

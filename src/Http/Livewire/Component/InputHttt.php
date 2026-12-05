@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Http\Livewire\Component;
 
 use Diepxuan\Catalog\Http\Livewire\Component\Concerns\HasKsdFilter;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsGetDMHTTT;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Modelable;
@@ -145,7 +144,7 @@ class InputHttt extends Component
         }
 
         $rows = AsGetDMHTTT::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_httt' => null,
             'pModuleid' => $this->moduleId,
             'pStruct' => '0',

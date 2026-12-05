@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\So\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsARGetDMNHKH;
 use Diepxuan\Simba\StoredProcedures\AsARInsDMNHKH;
 use Diepxuan\Simba\StoredProcedures\AsARUpdDMNHKH;
@@ -43,7 +42,7 @@ class ArdmnhkhForm extends Component
     public function loadNhomKH(): void
     {
         $result = AsARGetDMNHKH::call([
-            'pMa_cty'  => SModel::CTY,
+            'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_nhkh' => $this->pMa_Nhkh,
         ]);
 
@@ -72,7 +71,7 @@ class ArdmnhkhForm extends Component
     {
         $this->validate();
 
-        $maCty = SModel::CTY;
+        $maCty = \Diepxuan\Catalog\Support\CompanyCode::optional();
 
         try {
             if ('create' === $this->pMode) {

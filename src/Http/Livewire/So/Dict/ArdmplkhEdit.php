@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\So\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsARGetDMPLKH;
 use Diepxuan\Simba\StoredProcedures\AsARInsDMPLKH;
 use Diepxuan\Simba\StoredProcedures\AsARUpdDMPLKH;
@@ -41,7 +40,7 @@ class ArdmplkhEdit extends Component
     public function loadItem(): void
     {
         $result = AsARGetDMPLKH::call([
-            'pMa_cty'  => SModel::CTY,
+            'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_plkh' => $this->pMa_Plkh,
         ]);
         if ($result->isEmpty()) {
@@ -71,7 +70,7 @@ class ArdmplkhEdit extends Component
 
         try {
             $params = [
-                'pMa_cty'   => SModel::CTY,
+                'pMa_cty'   => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_plkh'  => $this->pMa_Plkh,
                 'pTen_plkh' => $this->pTen_Plkh,
                 'pLoai'     => $this->pLoai,

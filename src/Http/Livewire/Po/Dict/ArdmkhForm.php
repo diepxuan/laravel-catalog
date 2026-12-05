@@ -15,7 +15,6 @@ namespace Diepxuan\Catalog\Http\Livewire\Po\Dict;
 
 use Diepxuan\Catalog\Models\Simba\ArDmNhKh;
 use Diepxuan\Catalog\Models\Simba\ArDmPlKh;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsARGetDMKH;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
@@ -94,7 +93,7 @@ class ArdmkhForm extends Component
     {
         try {
             $result = AsARGetDMKH::call([
-                'pMa_cty' => SModel::CTY,
+                'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_kh' => $maKh,
                 'pModuleId' => 'AP',
             ]);
@@ -296,7 +295,7 @@ class ArdmkhForm extends Component
 
         try {
             $result = $procedureClass::call([
-                'pMa_cty' => SModel::CTY,
+                'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_kh' => $maKh,
                 'pLoai' => 1,
                 'pTen_kh' => $this->stringValue($this->ten_kh),

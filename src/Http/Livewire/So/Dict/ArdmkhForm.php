@@ -122,7 +122,7 @@ class ArdmkhForm extends BaseForm
 
         try {
             $result = $procedureClass::call([
-                'pMa_cty'       => \Diepxuan\Simba\SModel\SModel::CTY,
+                'pMa_cty'       => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_kh'        => $maKh,
                 'pLoai'         => '1',
                 'pTen_kh'       => $this->stringValue($this->ten_kh),

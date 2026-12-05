@@ -16,7 +16,6 @@ namespace Diepxuan\Catalog\Http\Livewire\So\Vch;
 use Diepxuan\Catalog\Services\KhoaSo;
 use Diepxuan\Catalog\Services\KhoaSoException;
 use Diepxuan\Simba\Models\ArDmKh;
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsGetArkhInfo_SO;
 use Diepxuan\Simba\StoredProcedures\AsGetDMHTTT;
 use Diepxuan\Simba\StoredProcedures\AsGetSoCt;
@@ -159,7 +158,7 @@ class Sovchso3Edit extends Component
     public function loadInvoice(string $stt_rec): void
     {
         $header = AsSOGetPH3::call([
-            'pMa_cty'  => SModel::CTY,
+            'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec' => $stt_rec,
             'pMa_ct'   => self::MA_CT,
         ])->first();
@@ -209,7 +208,7 @@ class Sovchso3Edit extends Component
         $this->pTl_ck_ds      = $h['tl_ck_ds'];
 
         $this->pChiTiet = AsSOGetCT3::call([
-            'pMa_cty'  => SModel::CTY,
+            'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec' => $stt_rec,
             'pStruct'  => '0',
         ])->map(static fn (mixed $row): array => AsSOGetCT3::normalizeDetail($row))
@@ -361,7 +360,7 @@ class Sovchso3Edit extends Component
         }
 
         $rows = AsINGetDMVT::call([
-            'pMa_cty'   => SModel::CTY,
+            'pMa_cty'   => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_vt'    => $maVt,
             'pStruct'   => '0',
             'pLanguage' => 'vi-VN',
@@ -398,7 +397,7 @@ class Sovchso3Edit extends Component
         }
 
         $rows = AsINGetDMKHO::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_kho' => $maKho,
             'pStruct' => '0',
         ]);
@@ -483,7 +482,7 @@ class Sovchso3Edit extends Component
 
         try {
             $result = AsSODelPH3::call([
-                'pMa_cty'  => SModel::CTY,
+                'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pStt_rec' => $this->pStt_rec,
             ]);
             $this->assertProcedureSuccess($result);
@@ -513,7 +512,7 @@ class Sovchso3Edit extends Component
         $user = auth()->user()->name ?? 'system';
 
         return [
-            'pMa_cty'     => SModel::CTY,
+            'pMa_cty'     => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec'    => $this->pStt_rec,
             'pMa_ct'      => self::MA_CT,
             'pMa_gd'      => '',
@@ -565,7 +564,7 @@ class Sovchso3Edit extends Component
     {
         if ('edit' === $this->pMode && ! empty($this->pStt_rec)) {
             $result = AsSODelCT3::call([
-                'pMa_cty'  => SModel::CTY,
+                'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pStt_rec' => $this->pStt_rec,
             ]);
             $this->assertProcedureSuccess($result);
@@ -594,7 +593,7 @@ class Sovchso3Edit extends Component
     protected function detailPayload(array $row, string $sttRec0): array
     {
         return [
-            'pMa_cty'      => SModel::CTY,
+            'pMa_cty'      => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec'     => $this->pStt_rec,
             'pStt_rec0'    => $sttRec0,
             'pStt_rec_dh'  => (string) ($row['stt_rec_dh'] ?? ''),
@@ -688,7 +687,7 @@ class Sovchso3Edit extends Component
     protected function fillTaiKhoanFromHttt(string $maHttt): void
     {
         $rows = AsGetDMHTTT::call([
-            'pMa_cty'   => SModel::CTY,
+            'pMa_cty'   => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_httt'  => $maHttt,
             'pModuleid' => 'SO',
             'pStruct'   => '0',
@@ -737,7 +736,7 @@ class Sovchso3Edit extends Component
         }
 
         $rows = AsGetArkhInfo_SO::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_kh'  => $this->pMa_kh,
             'pThang'  => (int) now()->month,
             'pNam'    => (int) now()->year,
@@ -754,7 +753,7 @@ class Sovchso3Edit extends Component
         }
 
         $result = AsGetSttRec::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pMa_ct'  => self::MA_CT,
         ]);
         $this->pStt_rec = $result->first()->pStt_rec ?? null;

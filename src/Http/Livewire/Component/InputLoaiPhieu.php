@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Component;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsSIGetDmSo_ct;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Modelable;
@@ -172,7 +171,7 @@ class InputLoaiPhieu extends Component
         }
 
         $rows = AsSIGetDmSo_ct::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pPhan_he' => mb_strtoupper($this->phanHe),
             'pStruct' => '0',
             'pLanguageId' => $this->languageId,

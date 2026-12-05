@@ -855,11 +855,9 @@ class Sorptbk01 extends Component
 
     private function companyId(): string
     {
-        try {
-            return (string) (\CatalogService::company()->id ?? '001');
-        } catch (\Throwable) {
-            return '001';
-        }
+        // KHÔNG fallback '001': mã công ty sai sẽ đọc/ghi nhầm dữ liệu kế toán.
+        // CompanyCode::current() ném lỗi rõ ràng khi không xác định được.
+        return \Diepxuan\Catalog\Support\CompanyCode::current();
     }
 
     private function languageName(): string

@@ -14,15 +14,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Models\Simba;
 
 use Diepxuan\Simba\Models\ArDmPlKh as SimbaModel;
-use Diepxuan\Simba\SModel\SModel;
 
 /**
  * Model ArDmPlKh - Danh mục phân loại khách hàng (catalog layer).
  */
 class ArDmPlKh extends SimbaModel
 {
-    /**
-     * Company constant.
-     */
-    public const CTY = SModel::CTY;
 }

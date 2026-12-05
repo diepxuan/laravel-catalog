@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\In\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsINGetDMVT;
 use Diepxuan\Simba\StoredProcedures\ProcedureCaller;
 use Illuminate\View\View;
@@ -238,9 +237,9 @@ class IndmvtList extends Component
     private function companyId(): string
     {
         try {
-            return (string) (\CatalogService::company()->id ?? SModel::CTY);
+            return \Diepxuan\Catalog\Support\CompanyCode::current();
         } catch (\Throwable) {
-            return SModel::CTY;
+            return \Diepxuan\Catalog\Support\CompanyCode::current();
         }
     }
 

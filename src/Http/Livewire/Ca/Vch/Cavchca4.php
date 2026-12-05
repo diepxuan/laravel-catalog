@@ -70,7 +70,7 @@ class Cavchca4 extends Component
     public function deletePhieu($sttRec): void
     {
         // Gọi stored procedure để xóa
-        $maCty = \CatalogService::company()->id ?? '001';
+        $maCty = \Diepxuan\Catalog\Support\CompanyCode::current();
         $lUser = \CatalogService::simbaUser()->username ?? '';
 
         try {

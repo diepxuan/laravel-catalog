@@ -345,7 +345,7 @@ class Phieubaono extends Component
             ]);
         }
 
-        $maCty = \CatalogService::company()->id ?? '001';
+        $maCty = \Diepxuan\Catalog\Support\CompanyCode::current();
         $user  = \CatalogService::simbaUser();
         \Debugbar::info(__METHOD__, $user);
         $lUser = $user->username ?? '';
@@ -605,7 +605,7 @@ class Phieubaono extends Component
 
             if ($tk) {
                 $soDuResult = AsGetSoDuKh::call([
-                    'pMa_Cty' => \CatalogService::company()->id ?? '001',
+                    'pMa_Cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                     'pMa_kh'  => $this->pMa_Kh,
                     'pTk'     => $tk,
                     'pNgay'   => $this->pNgay_Ct,
@@ -643,7 +643,7 @@ class Phieubaono extends Component
             if (!empty($row['ma_tk']) && !empty($this->pMa_Kh) && !empty($this->pNgay_Ct)) {
                 try {
                     $soDuResult = AsGetSoDuKh::call([
-                        'pMa_Cty' => \CatalogService::company()->id ?? '001',
+                        'pMa_Cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                         'pMa_kh'  => $this->pMa_Kh,
                         'pTk'     => $row['ma_tk'],
                         'pNgay'   => $this->pNgay_Ct,
@@ -726,7 +726,7 @@ class Phieubaono extends Component
             return;
         }
 
-        $maCty = \CatalogService::company()->id ?? '001';
+        $maCty = \Diepxuan\Catalog\Support\CompanyCode::current();
         $lUser = \Auth::user()->name ?? '';
 
         try {

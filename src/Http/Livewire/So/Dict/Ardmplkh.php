@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\So\Dict;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsARDelDMPLKH;
 use Diepxuan\Simba\StoredProcedures\AsARGetDMPLKH;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
@@ -47,7 +46,7 @@ class Ardmplkh extends Component
     {
         try {
             AsARDelDMPLKH::call([
-                'pMa_cty'  => SModel::CTY,
+                'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 'pMa_plkh' => $maPlkh,
                 'pLoai'    => $loai,
             ]);
@@ -69,7 +68,7 @@ class Ardmplkh extends Component
     protected function getItemsPaginated(): LengthAwarePaginatorContract
     {
         $results = AsARGetDMPLKH::call([
-            'pMa_cty' => SModel::CTY,
+            'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStruct' => '0',
         ]);
 

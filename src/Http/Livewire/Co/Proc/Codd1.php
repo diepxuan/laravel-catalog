@@ -13,7 +13,6 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Livewire\Co\Proc;
 
-use Diepxuan\Simba\SModel\SModel;
 use Diepxuan\Simba\StoredProcedures\AsGetCOdd;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as LengthAwarePaginatorContract;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -55,7 +54,7 @@ class Codd1 extends Component
     protected function getItemsPaginated(): LengthAwarePaginatorContract
     {
         $rows = AsGetCOdd::call([
-            'pMa_cty'  => SModel::CTY,
+            'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pNam'     => $this->nam,
             'pThang'   => $this->thang,
             'pMa_spct' => $this->maSpct,
