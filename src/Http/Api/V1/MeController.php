@@ -43,6 +43,14 @@ final class MeController
                 'company'    => $this->currentCompany(),
                 'companies'  => $this->companies(),
                 'year'       => $this->currentYear(),
+                'context'    => [
+                    // Nguồn: header (API) hoặc session (web) — xem RequestContext.
+                    // Client nên gửi lại 2 header này ở mỗi request.
+                    'headers' => [
+                        \Diepxuan\Catalog\Support\RequestContext::HEADER_COMPANY,
+                        \Diepxuan\Catalog\Support\RequestContext::HEADER_YEAR,
+                    ],
+                ],
             ],
         ]);
     }

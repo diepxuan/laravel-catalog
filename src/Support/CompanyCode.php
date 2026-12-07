@@ -38,6 +38,13 @@ final class CompanyCode
      */
     public static function current(): string
     {
+        // RequestContext là nguồn duy nhất: nó tự ưu tiên header `X-Company-Id`
+        // (API), rồi session (web). Không đọc thẳng CatalogService ở đây để
+        // tránh 2 nơi tự quyết định khác nhau.
+        if (app()->bound(RequestContext::class)) {
+            return app(RequestContext::class)->company();
+        }
+
         $company = app(CatalogService::class)->company();
 
         if (null === $company) {

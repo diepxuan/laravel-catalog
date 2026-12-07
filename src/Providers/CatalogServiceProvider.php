@@ -19,6 +19,7 @@ use Diepxuan\Catalog\Models\User;
 use Diepxuan\Catalog\Services\CatalogFunctions;
 use Diepxuan\Catalog\Services\CatalogService;
 use Diepxuan\Catalog\Services\KhoaSo;
+use Diepxuan\Catalog\Support\RequestContext;
 use Diepxuan\Catalog\Services\SimbaMetadataService;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Support\ServiceProvider;
@@ -45,6 +46,10 @@ class CatalogServiceProvider extends ServiceProvider
         // Cache ngày khóa sổ theo công ty trong 1 request — dùng chung cho mọi
         // form chứng từ (task 360).
         $this->app->singleton(KhoaSo::class, static fn ($app) => new KhoaSo());
+
+        // Ngữ cảnh công ty/năm của request — đọc header X-Company-Id / X-Year
+        // (API) hoặc session (web). Cache theo request nên dùng scoped.
+        $this->app->scoped(RequestContext::class, static fn ($app) => new RequestContext());
         AliasLoader::getInstance()->alias('CatalogService', CatalogServiceFacade::class);
         AliasLoader::getInstance()->alias('CatalogFunctions', CatalogFunctionsFacade::class);
     }

@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Diepxuan\Catalog\Http\Api\V1\AuthController;
+use Diepxuan\Catalog\Http\Middleware\ResolveApiContext;
 use Diepxuan\Catalog\Http\Api\V1\MeController;
 use Diepxuan\Catalog\Http\Api\V1\System\MenuController;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,10 @@ use Illuminate\Support\Facades\Route;
  * - Guard nghiệp vụ (KhoaSo, ksd, 35 cột NOT NULL ArDmKh) không được
  *   bỏ qua trên API.
  *
+ * Ngữ cảnh công ty/năm: client gửi header `X-Company-Id` và `X-Year`
+ * (middleware `ResolveApiContext`). Thiếu thì rơi về session/năm hiện tại.
+ * Response luôn trả lại 2 header đó.
+ *
  * Breaking change -> tạo `/api/v2`, KHÔNG sửa `/v1`.
  *
  */
@@ -56,7 +61,7 @@ Route::prefix('v1')->group(static function (): void {
     |----------------------------------------------------------------------
     | throttle:60,1 = 60 request/phút cho toàn bộ API đã xác thực.
     */
-    Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(static function (): void {
+    Route::middleware(['auth:sanctum', 'throttle:60,1', ResolveApiContext::class])->group(static function (): void {
         Route::post('auth/revoke', [AuthController::class, 'revoke'])->name('api.auth.revoke');
 
         // Ngữ cảnh user: công ty, danh sách công ty, năm làm việc.

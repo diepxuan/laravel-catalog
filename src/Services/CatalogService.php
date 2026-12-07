@@ -224,10 +224,20 @@ class CatalogService
     public function year(?int $year = null): int
     {
         if (!is_numeric($year) || $year < 2_006 || $year > 2_100) {
+            // API: header `X-Year` quyết định (qua RequestContext).
+            // Web: session `year`.
+            if (app()->bound(\Diepxuan\Catalog\Support\RequestContext::class)
+                && null !== ($fromHeader = app(\Diepxuan\Catalog\Support\RequestContext::class)->yearFromHeader())) {
+                return $fromHeader;
+            }
+
             $year = session('year', now()->year) ?? now()->year;
         }
 
-        session(['year' => $year]);
+        // Session chỉ dùng cho web — API stateless, không ghi session.
+        if (!request()->is('api/*')) {
+            session(['year' => $year]);
+        }
 
         return $year;
     }

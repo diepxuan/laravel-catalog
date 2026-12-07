@@ -14,6 +14,7 @@ namespace Diepxuan\Catalog\Queries\Concerns;
 
 use Diepxuan\Catalog\Exceptions\CompanyAccessDeniedException;
 use Diepxuan\Catalog\Services\CatalogService;
+use Diepxuan\Catalog\Support\RequestContext;
 use InvalidArgumentException;
 
 /**
@@ -43,7 +44,10 @@ trait ResolvesCompany
         $code = null === $maCty ? '' : trim($maCty);
 
         if ('' === $code) {
-            $code = (string) (app(CatalogService::class)->company()?->ma_cty ?? '');
+            // RequestContext ưu tiên header `X-Company-Id` (API) rồi session (web).
+            $code = app()->bound(RequestContext::class)
+                ? app(RequestContext::class)->company()
+                : (string) (app(CatalogService::class)->company()?->ma_cty ?? '');
         }
 
         // Bảo toàn leading zero theo cột NVARCHAR(3): '1' -> '001'.

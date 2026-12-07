@@ -40,17 +40,16 @@ final class IndmkhoController
      */
     public function index(Request $request, IndmkhoQuery $query): AnonymousResourceCollection
     {
-        // `ma_cty`: mã công ty, cột NVARCHAR(3) -> max:3, giữ nguyên chuỗi để
-        // không mất leading zero ('001'). Không bắt buộc trên query string vì
-        // user đã đăng nhập có session công ty; client chỉ truyền khi cần đổi.
+        // Ngữ cảnh công ty lấy từ header `X-Company-Id` (middleware
+        // ResolveApiContext) hoặc session. Query param `ma_cty` chỉ giữ để
+        // tương thích ngược — ưu tiên header.
         $validated = $request->validate([
-            'ma_cty' => ['nullable', 'string', 'max:3'],
             'ma_kho' => ['nullable', 'string', 'max:20'],
         ]);
 
         return IndmkhoResource::collection(
             $query->list(
-                $validated['ma_cty'] ?? null,
+                null,   // null = RequestContext quyết định (header/session)
                 $validated['ma_kho'] ?? null,
             )
         );
@@ -61,11 +60,7 @@ final class IndmkhoController
      */
     public function show(Request $request, string $maKho, IndmkhoQuery $query): JsonResponse|IndmkhoResource
     {
-        $request->validate([
-            'ma_cty' => ['nullable', 'string', 'max:3'],
-        ]);
-
-        $row = $query->findByCode($maKho, $request->query('ma_cty'));
+        $row = $query->findByCode($maKho);
 
         if (null === $row) {
             return response()->json([
