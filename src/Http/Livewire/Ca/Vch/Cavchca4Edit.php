@@ -165,6 +165,9 @@ class Cavchca4Edit extends Component
 
         // Load header từ stored procedure
         $result = AsCAGetPH2::call([
+            // Phai truyen ma cong ty: khong co fallback, thieu se nem loi.
+            // Truoc day bo trong -> SP nhan null -> loc sai cong ty.
+            'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec' => $this->pStt_Rec,
         ]);
         $caPh2 = $result->first();

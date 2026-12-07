@@ -577,6 +577,8 @@ class Povchpo3Edit extends Component
             $this->recalculateTotals();
 
             $result = AsPOSavePO3::call([
+                // Phai truyen ma cong ty: khong co fallback, thieu se nem loi.
+                'pMa_cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
                 // Header
                 'pStt_rec' => $this->pStt_rec,
                 'pMa_ct' => self::MA_CT,
