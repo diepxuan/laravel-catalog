@@ -1,24 +1,55 @@
+{{-- Sổ nhật ký CHI tiền — menu 04.20.11 (GLRptNKC03).
+     Thứ tự field theo giao diện SimbaERP (tab "Sổ nhật ký chi tiền").
+     TK có mặc định 111,112 theo đúng ảnh gốc. --}}
+
 <div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">Từ ngày</label>
-    <div class="col-span-2"><x-input-date class="w-full max-w-[200px] px-2 py-1 text-sm" wire:model="pNgay1" /></div>
+    <label class="text-right text-sm text-gray-700">Kỳ báo cáo</label>
+    <div class="col-span-2">
+        @livewire('catalog::component.timer', key('glrptnkc03042011-timer'))
+        <x-input-error for="pNgay1" class="mt-1" />
+        <x-input-error for="pNgay2" class="mt-1" />
+    </div>
 </div>
+
 <div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">Đến ngày</label>
-    <div class="col-span-2"><x-input-date class="w-full max-w-[200px] px-2 py-1 text-sm" wire:model="pNgay2" /></div>
+    <label class="text-right text-sm text-gray-700">Ds tài khoản nợ</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-taikhoan wire:model="pTk_List" multiple
+            placeholder="Chọn một hoặc nhiều tài khoản nợ..." />
+        <x-input-error for="pTk_List" class="mt-1" />
+    </div>
 </div>
+
 <div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">Danh sách TK</label>
-    <div class="col-span-2"><input type="text" class="w-full max-w-[300px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTk_List" /></div>
+    <label class="text-right text-sm text-gray-700">Ds tài khoản có</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-taikhoan wire:model="pTkdu_List" multiple
+            placeholder="Chọn một hoặc nhiều tài khoản có..." />
+        <x-input-error for="pTkdu_List" class="mt-1" />
+    </div>
 </div>
-<div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">DS TK đối ứng</label>
-    <div class="col-span-2"><input type="text" class="w-full max-w-[300px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTkdu_List" /></div>
-</div>
+
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Mã bộ phận</label>
-    <div class="col-span-2"><input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Bp" /></div>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-bophan wire:model="pMa_Bp" />
+        <x-input-error for="pMa_Bp" class="mt-1" />
+    </div>
 </div>
+
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Mã ngoại tệ</label>
-    <div class="col-span-2"><input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Nt" /></div>
+    <div class="col-span-2 flex flex-wrap items-center gap-4">
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100 disabled:text-gray-400" wire:model="pMa_Nt" :disabled="$wire.pLoaiNt === 'VND'" />
+        <span class="flex items-center gap-3 text-sm text-gray-700">
+            <label class="inline-flex items-center gap-1">
+                <input type="radio" wire:model.live="pLoaiNt" value="VND" class="text-blue-600" />
+                VND
+            </label>
+            <label class="inline-flex items-center gap-1">
+                <input type="radio" wire:model.live="pLoaiNt" value="NT" class="text-blue-600" />
+                Ngoại tệ
+            </label>
+        </span>
+    </div>
 </div>

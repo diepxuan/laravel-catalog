@@ -45,6 +45,19 @@ class InputTaikhoan extends Component
      */
     public ?string $value = null;
 
+    /**
+     * Chế độ chọn NHIỀU tài khoản.
+     *
+     * - false (mặc định): chọn 1 tài khoản, giá trị là mã TK (vd "111").
+     * - true: chọn nhiều, giá trị là chuỗi phân cách bằng dấu phẩy (vd "111,112")
+     *   — đúng định dạng SimbaERP dùng cho tham số @pTk_List / @pTkdu_List
+     *   (nvarchar(100), dbo.Fn_InList tách theo dấu phẩy).
+     *
+     * Bật bằng cách truyền `multiple` khi gọi component:
+     *   <livewire:catalog::component.input-taikhoan wire:model="pTk_List" multiple />
+     */
+    public bool $multiple = false;
+
     protected $glDmTks;
 
     public function boot(): void
@@ -56,6 +69,27 @@ class InputTaikhoan extends Component
     }
 
     public function mount(): void {}
+
+    /**
+     * Danh sách mã tài khoản đã chọn (chỉ dùng ở chế độ multiple).
+     *
+     * Chuẩn hoá chuỗi "111, 112 ,113" -> ['111','112','113']: trim từng phần
+     * và bỏ phần rỗng, giữ nguyên thứ tự người dùng chọn.
+     *
+     * @return array<int,string>
+     */
+    public function selectedCodes(): array
+    {
+        $raw = \is_string($this->pTk) ? $this->pTk : '';
+
+        if ('' === trim($raw)) {
+            return [];
+        }
+
+        $codes = array_map('trim', explode(',', $raw));
+
+        return array_values(array_filter($codes, static fn (string $code): bool => '' !== $code));
+    }
 
     /**
      * Get the view / contents that represent the component.
@@ -71,6 +105,7 @@ class InputTaikhoan extends Component
 
         return view('catalog::components.input-taikhoan', [
             'glDmTks' => $this->glDmTks,
+            'selectedCodes' => $this->selectedCodes(),
         ]);
     }
 }

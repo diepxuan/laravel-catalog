@@ -9,9 +9,20 @@ use Diepxuan\Simba\StoredProcedures\AsGLRptNKC03;
 use Illuminate\Contracts\View\View;
 
 /**
- * Sổ nhật ký chi tiền (GLRptNKC03, menu 04.20.11).
+ * Sổ nhật ký CHI tiền (GLRptNKC03) — menu 04.20.11.
  *
- * 7 tham số theo wrapper. Route có suffix 042011 (DLL xuất hiện ở 4 menu, 2 module).
+ * Nguồn: sysReportInfo menuid=04.20.11, ma_mau=01, sp=asGLRptNKC03,
+ *        rpt=GLNKC032.rpt.
+ *
+ * SP asGLRptNKC03 = "Sổ nhật ký thu/chi tiền - Hình thức NKC", dùng CHUNG
+ * cho cả thu và chi. Sự khác biệt nằm ở tham số:
+ *   - @pTk_List   -> g.tk     (tài khoản CÓ)
+ *   - @pTkdu_List -> g.tk_du  (tài khoản NỢ) — theo giao diện chi tiền
+ *                               mặc định '111,112'
+ *
+ * Giao diện SimbaERP (frmGLRptNKC03, tab "Sổ nhật ký chi tiền"):
+ *   Mẫu báo cáo | Tiêu đề | Kỳ báo cáo | Ds tài khoản nợ
+ *   | Ds tài khoản có [111,112] | Mã bộ phận | Mã ngoại tệ (radio VND/Ngoại tệ)
  */
 class Glrptnkc03042011 extends AbstractReport
 {
@@ -19,13 +30,18 @@ class Glrptnkc03042011 extends AbstractReport
 
     public ?string $pNgay2 = null;
 
+    /** Tài khoản NỢ (g.tk_du). */
     public string $pTk_List = '';
 
-    public string $pTkdu_List = '';
+    /** Tài khoản CÓ (g.tk) — theo giao diện chi tiền mặc định 111,112. */
+    public string $pTkdu_List = '111,112';
 
     public string $pMa_Bp = '';
 
     public string $pMa_Nt = 'VND';
+
+    /** Radio chọn loại tiền: 'VND' hoặc 'NT' — điều khiển ô Mã ngoại tệ. */
+    public string $pLoaiNt = 'VND';
 
     protected function spClass(): string
     {
@@ -46,6 +62,17 @@ class Glrptnkc03042011 extends AbstractReport
             'pMa_Bp' => trim($this->pMa_Bp),
             'pMa_Nt' => trim($this->pMa_Nt),
         ];
+    }
+
+    public function updatedPLoaiNt(string $value): void
+    {
+        // Chọn VND -> khoá ô mã ngoại tệ và đặt 'VND'.
+        // Chọn Ngoại tệ -> mở ô để nhập mã (giữ nguyên nếu đã nhập).
+        if ('VND' === $value) {
+            $this->pMa_Nt = 'VND';
+        } elseif ('VND' === $this->pMa_Nt) {
+            $this->pMa_Nt = '';
+        }
     }
 
     public function render(): View
