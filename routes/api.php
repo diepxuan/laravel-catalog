@@ -14,6 +14,7 @@ declare(strict_types=1);
 use Diepxuan\Catalog\Http\Api\V1\AuthController;
 use Diepxuan\Catalog\Http\Middleware\ResolveApiContext;
 use Diepxuan\Catalog\Http\Api\V1\MeController;
+use Diepxuan\Catalog\Http\Api\V1\TwoFactorController;
 use Diepxuan\Catalog\Http\Api\V1\System\MenuController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +55,12 @@ Route::prefix('v1')->group(static function (): void {
     Route::post('auth/token', [AuthController::class, 'token'])
         ->middleware('throttle:5,1')
         ->name('api.auth.token');
+
+    // Bước 2 khi user đã bật 2FA: đổi challenge_token + mã 6 số (hoặc recovery
+    // code) lấy access token. Cùng rate limit với login để chống brute force.
+    Route::post('auth/two-factor', [TwoFactorController::class, 'verify'])
+        ->middleware('throttle:5,1')
+        ->name('api.auth.two-factor');
 
     /*
     |----------------------------------------------------------------------

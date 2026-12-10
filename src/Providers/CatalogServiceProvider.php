@@ -29,7 +29,15 @@ class CatalogServiceProvider extends ServiceProvider
     /**
      * Boot the application events.
      */
-    public function boot(): void {}
+    public function boot(): void
+    {
+        // Command thu hồi token API — chạy sau khi bật bắt buộc 2FA (task 442).
+        if ($this->app->runningInConsole()) {
+            $this->commands([
+                \Diepxuan\Catalog\Console\Commands\RevokeApiTokens::class,
+            ]);
+        }
+    }
 
     /**
      * Register the service provider.

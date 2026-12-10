@@ -16,6 +16,7 @@ namespace Diepxuan\Catalog\Http\Api\V1;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Diepxuan\Catalog\Support\TwoFactorChallenge;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -28,6 +29,15 @@ use Illuminate\Validation\ValidationException;
  *
  * Thiết kế: 1 thiết bị = 1 token (device_name). Đăng nhập lại cùng
  * device_name sẽ thu hồi token cũ, tránh tích tụ token rác.
+ *
+ * ## 2FA (task 442)
+ *
+ * API KHÔNG được yếu hơn web. Nếu user đã bật 2FA (đã confirm), `token()`
+ * KHÔNG cấp token ngay mà trả `two_factor_required` + `challenge_token`.
+ * Client đổi challenge + mã 6 số (hoặc recovery code) qua
+ * `POST /auth/two-factor` để nhận access token thật.
+ *
+ * User **chưa** bật 2FA: cấp token luôn — giữ tương thích app hiện tại.
  *
  * Tài liệu: `docs/api/AUTH.md`.
  */
@@ -65,13 +75,54 @@ final class AuthController
 
         $deviceName = trim((string) $data['device_name']);
 
+        // --- 2FA: KHONG cap token ngay neu user da bat 2FA ---
+        // Dung `two_factor_confirmed_at` (khong phai `two_factor_secret`) vi
+        // Fortify cau hinh 'confirm' => true: chi tinh la bat khi da confirm.
+        if (self::requiresTwoFactor($user)) {
+            $challenge = TwoFactorChallenge::start((int) $user->getKey(), $deviceName);
+
+            return response()->json([
+                'two_factor_required' => true,
+                'challenge_token'     => $challenge['token'],
+                'expires_at'          => $challenge['expires_at'],
+                'ttl'                 => $challenge['ttl'],
+                'methods'             => ['totp', 'recovery_code'],
+                'message'             => 'Tài khoản đã bật xác thực hai yếu tố. '
+                    . 'Gửi mã 6 số hoặc recovery code tới POST /api/v1/auth/two-factor.',
+            ]);
+        }
+
+        return response()->json(self::issueToken($user, $deviceName));
+    }
+
+    /**
+     * User có bắt buộc 2FA khi đăng nhập API không.
+     *
+     * Chỉ tính khi đã **confirm** — khớp `confirm => true` của Fortify.
+     * `two_factor_secret` có nhưng chưa confirm thì Fortify coi là chưa bật.
+     */
+    public static function requiresTwoFactor(User $user): bool
+    {
+        return null !== $user->two_factor_confirmed_at;
+    }
+
+    /**
+     * Cấp access token cho user đã xác thực xong.
+     *
+     * Dùng chung cho `token()` (user không bật 2FA) và `TwoFactorController`
+     * (user đã xác thực 2FA) — tránh lặp logic cấp token ở 2 nơi.
+     *
+     * @return array{token:string, abilities:list<string>, expires_at:string, user:array<string,mixed>}
+     */
+    public static function issueToken(User $user, string $deviceName): array
+    {
         // 1 thiết bị = 1 token: thu hồi token cũ cùng device_name.
         $user->tokens()->where('name', $deviceName)->delete();
 
         $expiresAt = now()->addDays(self::TOKEN_TTL_DAYS);
         $token     = $user->createToken($deviceName, ['*'], $expiresAt);
 
-        return response()->json([
+        return [
             'token'      => $token->plainTextToken,
             'abilities'  => ['*'],
             'expires_at' => $expiresAt->toIso8601String(),
@@ -80,7 +131,7 @@ final class AuthController
                 'name'  => $user->name,
                 'email' => $user->email,
             ],
-        ]);
+        ];
     }
 
     /**
