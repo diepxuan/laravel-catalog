@@ -203,12 +203,20 @@ class Arrptbccn01Sl extends Component
             return [];
         }
 
+        // Thu tu cot theo SimbaERP goc (ARBCCN012.rpt): tach "Chung tu"
+        // (gop 3 dong) thanh Ngay ct + So ct rieng, va bo sung 3 cot cuoi.
         $columns = [
             [
-                'key'         => 'document',
-                'label'       => 'Chứng từ',
-                'headerClass' => 'min-w-[150px] text-left',
-                'cellClass'   => 'align-top text-left',
+                'key'         => 'ngay_ct',
+                'label'       => 'Ngày ct',
+                'headerClass' => 'min-w-[90px] text-left',
+                'cellClass'   => 'align-top text-left whitespace-nowrap',
+            ],
+            [
+                'key'         => 'so_ct',
+                'label'       => 'Số ct',
+                'headerClass' => 'min-w-[110px] text-left',
+                'cellClass'   => 'align-top text-left whitespace-nowrap font-mono',
             ],
             [
                 'key'         => 'dien_giai',
@@ -234,6 +242,25 @@ class Arrptbccn01Sl extends Component
                 ];
             }
         }
+
+        $columns[] = [
+            'key'         => 'tk_du',
+            'label'       => 'TK đ/ư',
+            'headerClass' => 'min-w-[90px] text-left',
+            'cellClass'   => 'align-top text-left font-mono',
+        ];
+        $columns[] = [
+            'key'         => 'ma_ct',
+            'label'       => 'Mã CT',
+            'headerClass' => 'min-w-[70px] text-left',
+            'cellClass'   => 'align-top text-left font-mono',
+        ];
+        $columns[] = [
+            'key'         => 'stt_rec',
+            'label'       => 'stt_rec',
+            'headerClass' => 'min-w-[150px] text-left',
+            'cellClass'   => 'align-top text-left font-mono text-[11px] text-gray-500',
+        ];
 
         return $columns;
     }
@@ -335,6 +362,10 @@ class Arrptbccn01Sl extends Component
                 self::csvValue(self::rowValue($row, ['so_ct', 'So_ct'])),
                 self::csvValue(self::rowValue($row, ['stt_rec', 'Stt_rec'])),
             ], static fn (string $value): bool => '' !== $value))),
+            'ngay_ct'   => self::dateValue(self::rowValue($row, ['ngay_ct', 'Ngay_ct'])),
+            'so_ct'     => self::csvValue(self::rowValue($row, ['so_ct', 'So_ct'])),
+            'tk_du'     => self::csvValue(self::rowValue($row, ['tk_du', 'Tk_du'])),
+            'ma_ct'     => self::csvValue(self::rowValue($row, ['ma_ct', 'Ma_ct'])),
             'dien_giai' => self::csvDienGiaiWithIndent($row),
             'so_luong'  => self::numberValue(self::rowValue($row, ['so_luong', 't_so_luong', 'sl_ton', 'sl']), 4),
             'gia'      => self::numberValue(self::rowValue($row, self::staticMoneyKeys('gia', $foreignCurrency)), $foreignCurrency ? 4 : 0),

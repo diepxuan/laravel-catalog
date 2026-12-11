@@ -134,8 +134,14 @@
                                 </thead>
                                 <tbody class="divide-y divide-gray-100">
                                     @foreach ($rows as $row)
-                                        <tr
-                                            class="{{ $selectedRowIndex === $loop->index ? 'bg-sky-50' : 'hover:bg-sky-50' }}">
+                                        @php
+                                            $isSummaryRow = $this->rowIsSummaryLine($row);
+                                        @endphp
+                                        <tr @class([
+                                            'bg-sky-50' => $selectedRowIndex === $loop->index,
+                                            'hover:bg-sky-50' => $selectedRowIndex !== $loop->index,
+                                            'bg-gray-100 font-semibold text-gray-900' => $isSummaryRow,
+                                        ])>
                                             <td class="whitespace-nowrap px-2 py-2">
                                                 <button type="button"
                                                     class="rounded border border-gray-200 px-2 py-1 text-xs font-medium text-gray-700 hover:border-sky-300 hover:text-sky-700"
@@ -149,21 +155,14 @@
                                             </td>
                                             @foreach ($presentationColumns as $column)
                                                 <td
-                                                    class="{{ $column['key'] === 'dien_giai' ? $this->rowLineClass($row) : 'text-gray-700' }} {{ $column['cellClass'] }} px-2 py-2">
-                                                    @if ('document' === $column['key'])
-                                                        <div class="whitespace-nowrap text-gray-700">
-                                                            {{ $this->documentDate($row) }}
-                                                        </div>
-                                                        <div class="mt-0.5 whitespace-nowrap text-[11px] text-gray-500">
-                                                            {{ $this->documentSoCt($row) ?: '-' }}
-                                                        </div>
-                                                        @if ('' !== $this->documentSttRec($row))
-                                                            <div
-                                                                class="mt-0.5 max-w-[150px] truncate text-[10px] text-gray-400">
-                                                                {{ $this->documentSttRec($row) }}
-                                                            </div>
-                                                        @endif
-                                                    @elseif ('dien_giai' === $column['key'])
+                                                    @class([
+                                                        $column['cellClass'],
+                                                        'px-2 py-2',
+                                                        $this->rowLineClass($row) => 'dien_giai' === $column['key'],
+                                                        'text-gray-900' => $isSummaryRow,
+                                                        'text-gray-700' => !$isSummaryRow && 'dien_giai' !== $column['key'],
+                                                    ])>
+                                                    @if ('dien_giai' === $column['key'])
                                                         <div class="max-w-[420px] whitespace-normal leading-4">
                                                             {{ $this->displayValue(data_get($row, 'dien_giai') ?? data_get($row, 'Dien_giai')) }}
                                                         </div>
