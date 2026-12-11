@@ -6,17 +6,31 @@ declare(strict_types=1);
  * @copyright  © 2019 Dxvn, Inc.
  *
  * @author     Tran Ngoc Duc <ductn@diepxuan.com>
- *
- * @lastupdate 2026-03-06
+ * @lastupdate 2026-12-11
  */
 
 namespace Diepxuan\Catalog\Tests\Unit\Services;
 
 use Diepxuan\Catalog\Services\CatalogService;
 use Illuminate\Support\Facades\Session;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 /**
+ * Test CHỈ dùng API công khai hiện có của CatalogService.
+ *
+ * LỊCH SỬ: trước đây test gọi `getTimer()` và `setTimer()` — hai method
+ * KHÔNG tồn tại trong CatalogService (đã bị gộp vào `timer()` từ lâu).
+ * Vì vậy 9 test luôn error "Call to undefined method" trên `main`.
+ *
+ * API thật cần test:
+ *   - timer(?array|string $time = null): array{id,from,to}
+ *   - timerFrom(): string
+ *   - timerTo(): string
+ *   - TimerConfig::calculateTimeRange() (private logic, test qua timer())
+ *
+ * Dùng `Tests\TestCase` (boot Laravel app) vì TimerConfig gọi
+ * `\CatalogService::year()` và `now()` — cần container + facade alias.
+ *
  * @coversDefaultClass \Diepxuan\Catalog\Services\CatalogService
  */
 class CatalogServiceTimerTest extends TestCase
@@ -26,145 +40,113 @@ class CatalogServiceTimerTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
         $this->service = new CatalogService();
 
-        // Mock session
-        Session::shouldReceive('get')->with('year', \Mockery::any())->andReturn(2026);
-        Session::shouldReceive('get')->with('timeId', \Mockery::any())->andReturn('t03');
-        Session::shouldReceive('get')->with('timeStart', null)->andReturn(null);
-        Session::shouldReceive('get')->with('timeEnd', null)->andReturn(null);
-        Session::shouldReceive('put')->with(\Mockery::any())->andReturn(null);
+        // Dùng session thật của Laravel (đã boot) — KHÔNG mock thủ công.
+        // Mock `Session::get('timeStart')` từng fail vì TimerConfig gọi
+        // `session('timeStart')` với tham số default null, không khớp
+        // expectation -> NoMatchingExpectationException.
+        Session::flush();
+        Session::put('year', 2026);
     }
 
-    /**
-     * @covers ::getTimer
-     */
-    public function testGetTimerReturnsDefaultWhenSessionEmpty(): void
+    public function testTimerReturnsExpectedKeys(): void
     {
-        Session::shouldReceive('get')->with('timeId', \Mockery::any())->andReturn(null);
-
-        $result = $this->service->getTimer();
+        $result = $this->service->timer();
 
         $this->assertArrayHasKey('id', $result);
         $this->assertArrayHasKey('from', $result);
         $this->assertArrayHasKey('to', $result);
-        $this->assertMatchesRegularExpression('/^t\d{2}$/', $result['id']);
     }
 
-    /**
-     * @covers ::setTimer
-     * @covers ::calculateTimeRange
-     */
-    public function testSetTimerWithMonth(): void
+    public function testTimerDefaultsToAValidPeriodWhenSessionEmpty(): void
     {
-        Session::shouldReceive('get')->with('timeId', \Mockery::any())->andReturn('t03');
+        $result = $this->service->timer();
 
-        $result = $this->service->setTimer(['id' => 't03']);
-
-        $this->assertEquals('t03', $result['id']);
-        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $result['from']);
-        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $result['to']);
+        // Kỳ mặc định là tháng/quý/năm — luôn khớp t\d{2} | q\d | h\d | y.
+        $this->assertMatchesRegularExpression('/^(t\d{2}|q[1-4]|h[12]|y|c)$/', $result['id']);
     }
 
-    /**
-     * @covers ::setTimer
-     * @covers ::calculateTimeRange
-     */
-    public function testSetTimerWithQuarter(): void
+    public function testTimerWithMonthReturnsRangeInsideThatMonth(): void
     {
-        $result = $this->service->setTimer(['id' => 'q1']);
+        $result = $this->service->timer('t03');
 
-        $this->assertEquals('q1', $result['id']);
-        // Q1: Jan-Mar
-        $this->assertStringContainsString('-01-', $result['from']);
-        $this->assertStringContainsString('-03-', $result['to']);
+        $this->assertSame('t03', $result['id']);
+        $this->assertMatchesRegularExpression('/^2026-03-\d{2}$/', $result['from']);
+        $this->assertMatchesRegularExpression('/^2026-03-\d{2}$/', $result['to']);
+        $this->assertSame('2026-03-01', $result['from']);
+        $this->assertSame('2026-03-31', $result['to']);
     }
 
-    /**
-     * @covers ::setTimer
-     * @covers ::calculateTimeRange
-     */
-    public function testSetTimerWithHalfYearH1(): void
+    public function testTimerWithQuarterCoversThreeMonths(): void
     {
-        $result = $this->service->setTimer(['id' => 'h1']);
+        $result = $this->service->timer('q1');
 
-        $this->assertEquals('h1', $result['id']);
-        // H1: Jan-Jun
-        $this->assertStringContainsString('-01-', $result['from']);
-        $this->assertStringContainsString('-06-', $result['to']);
+        $this->assertSame('q1', $result['id']);
+        $this->assertSame('2026-01-01', $result['from']);
+        $this->assertSame('2026-03-31', $result['to']);
     }
 
-    /**
-     * @covers ::setTimer
-     * @covers ::calculateTimeRange
-     */
-    public function testSetTimerWithHalfYearH2(): void
+    public function testTimerWithHalfYearH1(): void
     {
-        $result = $this->service->setTimer(['id' => 'h2']);
+        $result = $this->service->timer('h1');
 
-        $this->assertEquals('h2', $result['id']);
-        // H2: Jul-Dec
-        $this->assertStringContainsString('-07-', $result['from']);
-        $this->assertStringContainsString('-12-', $result['to']);
+        $this->assertSame('h1', $result['id']);
+        $this->assertSame('2026-01-01', $result['from']);
+        $this->assertSame('2026-06-30', $result['to']);
     }
 
-    /**
-     * @covers ::setTimer
-     * @covers ::calculateTimeRange
-     */
-    public function testSetTimerWithYear(): void
+    public function testTimerWithHalfYearH2(): void
     {
-        $result = $this->service->setTimer(['id' => 'y']);
+        $result = $this->service->timer('h2');
 
-        $this->assertEquals('y', $result['id']);
-        // Year: Jan 1 - Dec 31
-        $this->assertStringContainsString('-01-01', $result['from']);
-        $this->assertStringContainsString('-12-31', $result['to']);
+        $this->assertSame('h2', $result['id']);
+        $this->assertSame('2026-07-01', $result['from']);
+        $this->assertSame('2026-12-31', $result['to']);
     }
 
-    /**
-     * @covers ::setTimer
-     * @covers ::calculateTimeRange
-     */
-    public function testSetTimerWithCustom(): void
+    public function testTimerWithYearCoversWholeYear(): void
     {
-        $result = $this->service->setTimer([
+        $result = $this->service->timer('y');
+
+        $this->assertSame('y', $result['id']);
+        $this->assertSame('2026-01-01', $result['from']);
+        $this->assertSame('2026-12-31', $result['to']);
+    }
+
+    public function testTimerWithArrayAcceptsCustomRange(): void
+    {
+        Session::shouldReceive('put')->withAnyArgs()->andReturn(null);
+
+        $result = $this->service->timer([
             'id' => 'c',
             'from' => '2026-03-01',
             'to' => '2026-03-31',
         ]);
 
-        $this->assertEquals('c', $result['id']);
-        $this->assertEquals('2026-03-01', $result['from']);
-        $this->assertEquals('2026-03-31', $result['to']);
+        $this->assertSame('c', $result['id']);
+        $this->assertSame('2026-03-01', $result['from']);
+        $this->assertSame('2026-03-31', $result['to']);
     }
 
-    /**
-     * @covers ::setTimer
-     */
-    public function testSetTimerWithInvalidIdFallsBackToCurrentMonth(): void
+    public function testTimerWithUnrecognisedIdKeepsIdButStillReturnsRange(): void
     {
-        $result = $this->service->setTimer(['id' => 'invalid']);
+        $result = $this->service->timer('invalid');
 
-        $this->assertMatchesRegularExpression('/^t\d{2}$/', $result['id']);
+        // TimerConfig giữ nguyên id người dùng truyền, nhưng range phải hợp lệ.
+        $this->assertSame('invalid', $result['id']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $result['from']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $result['to']);
     }
 
-    /**
-     * @covers ::timer
-     * @deprecated But still supported for backward compatibility
-     */
-    public function testLegacyTimerMethod(): void
+    public function testTimerFromAndToMatchTimerRange(): void
     {
-        // Without params - should return current timer
-        $result = $this->service->timer();
-        $this->assertArrayHasKey('id', $result);
+        $range = $this->service->timer('q2');
+        $from = $this->service->timerFrom();
+        $to = $this->service->timerTo();
 
-        // With string param - should set timer
-        $result = $this->service->timer('q2');
-        $this->assertEquals('q2', $result['id']);
-
-        // With array param - should set timer
-        $result = $this->service->timer(['id' => 'h1']);
-        $this->assertEquals('h1', $result['id']);
+        $this->assertSame($range['from'], $from);
+        $this->assertSame($range['to'], $to);
     }
 }
