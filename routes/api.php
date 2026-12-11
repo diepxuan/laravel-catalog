@@ -104,7 +104,12 @@ Route::prefix('v1')->group(static function (): void {
         | Nhờ vậy: mỗi danh mục/chứng từ chỉ cần THÊM FILE controller, không
         | phải sửa routes/api.php -> nhiều PR song song không conflict.
         |
-        | Controller có method `show()` tự động có thêm route {slug}/{id}.
+        | Controller có method tương ứng sẽ tự sinh route:
+        |   index()   -> GET    {slug}
+        |   store()   -> POST   {slug}
+        |   show()    -> GET    {slug}/{id}
+        |   update()  -> PUT    {slug}/{id}
+        |   destroy() -> DELETE {slug}/{id}
         */
         $apiRoot = __DIR__ . '/../src/Http/Api/V1';
         $kindSegments = ['Dict' => 'dict', 'Vch' => 'vch', 'Rpt' => 'rpt', 'Proc' => 'proc'];
@@ -129,12 +134,32 @@ Route::prefix('v1')->group(static function (): void {
                     // index: GET /api/v1/{module}/{kind}/{slug}
                     Route::get("{$module}/{$kind}/{$slug}", [$fqcn, 'index'])->name($base);
 
-                    // show: GET /api/v1/{module}/{kind}/{slug}/{id} — nếu controller có method show
+                    // store: POST /api/v1/{module}/{kind}/{slug}
+                    if (method_exists($fqcn, 'store')) {
+                        Route::post("{$module}/{$kind}/{$slug}", [$fqcn, 'store'])->name($base . '.store');
+                    }
+
+                    // Tham số {id} không chứa '/' — mã kho/hàng/đối tượng.
                     if (method_exists($fqcn, 'show')) {
-                        // Tham số {id} không chứa '/' — mã kho/hàng/đối tượng.
                         Route::get("{$module}/{$kind}/{$slug}/{id}", [$fqcn, 'show'])
                             ->where('id', '[^/]+')
                             ->name($base . '.show')
+                        ;
+                    }
+
+                    // update: PUT/PATCH /api/v1/{module}/{kind}/{slug}/{id}
+                    if (method_exists($fqcn, 'update')) {
+                        Route::match(['put', 'patch'], "{$module}/{$kind}/{$slug}/{id}", [$fqcn, 'update'])
+                            ->where('id', '[^/]+')
+                            ->name($base . '.update')
+                        ;
+                    }
+
+                    // destroy: DELETE /api/v1/{module}/{kind}/{slug}/{id}
+                    if (method_exists($fqcn, 'destroy')) {
+                        Route::delete("{$module}/{$kind}/{$slug}/{id}", [$fqcn, 'destroy'])
+                            ->where('id', '[^/]+')
+                            ->name($base . '.destroy')
                         ;
                     }
                 }
