@@ -162,6 +162,18 @@ Route::prefix('v1')->group(static function (): void {
                             ->name($base . '.destroy')
                         ;
                     }
+
+                    // sub-resource: GET /api/v1/{module}/{kind}/{slug}/{id}/{sub}
+                    // Dùng cho danh mục master-detail (vd codmbom/{ma_spct}/details).
+                    // Mỗi controller khai báo `SUB_RESOURCES` = ['details' => 'method'].
+                    if (\defined("{$fqcn}::SUB_RESOURCES")) {
+                        foreach ($fqcn::SUB_RESOURCES as $sub => $method) {
+                            Route::get("{$module}/{$kind}/{$slug}/{id}/{$sub}", [$fqcn, $method])
+                                ->where('id', '[^/]+')
+                                ->name("{$base}.{$sub}")
+                            ;
+                        }
+                    }
                 }
             }
         }
