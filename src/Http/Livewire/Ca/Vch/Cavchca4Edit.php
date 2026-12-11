@@ -114,8 +114,18 @@ class Cavchca4Edit extends Component
         'pCts.*.ps_co.min'      => 'Số tiền phải lớn hơn hoặc bằng 0',
     ];
 
-    public function mount(): void
+    /**
+     * @param null|string $id stt_rec khi route la {id}/edit (auto-register
+     *                        truyen tham so route vao mount). Khong co khi /create.
+     */
+    public function mount(?string $id = null): void
     {
+        // Route {id}/edit truyen id -> nap phieu de sua. Truoc day mount()
+        // khong nhan tham so nen form LUON o che do tao moi (bug CA2/CA4).
+        if (null !== $id && '' !== trim($id)) {
+            $this->sttRec = trim($id);
+        }
+
         $this->pNgay_Ct  = now()->toDateString();
         $this->pNgay_Lap = now()->toDateString();
         $this->pNguoi_Gd = \Auth::user()->name ?? '';
@@ -157,6 +167,24 @@ class Cavchca4Edit extends Component
         }
     }
 
+    /**
+     * Chuan hoa gia tri ngay tu SP (co the la string hoac Carbon) ve 'Y-m-d'.
+     */
+    protected function toDate(mixed $value): ?string
+    {
+        if (null === $value || '' === $value) {
+            return null;
+        }
+
+        if ($value instanceof \DateTimeInterface) {
+            return $value->format('Y-m-d');
+        }
+
+        $timestamp = strtotime((string) $value);
+
+        return false === $timestamp ? null : date('Y-m-d', $timestamp);
+    }
+
     public function loadPhieu(): void
     {
         if (empty($this->pStt_Rec)) {
@@ -169,14 +197,19 @@ class Cavchca4Edit extends Component
             // Truoc day bo trong -> SP nhan null -> loc sai cong ty.
             'pMa_cty'  => \Diepxuan\Catalog\Support\CompanyCode::current(),
             'pStt_rec' => $this->pStt_Rec,
+            // SP asCAGetPH1/PH2 BAT BUOC @pMa_ct: neu thieu -> tra 0 dong
+            // -> form luon o che do tao moi du mo dung /{id}/edit.
+            'pMa_ct'   => self::MA_CT,
         ]);
         $caPh2 = $result->first();
 
         if ($caPh2) {
             $this->pMode     = 'edit';
             $this->pSo_Ct    = $caPh2->so_ct;
-            $this->pNgay_Ct  = $caPh2->ngay_ct->toDateString();
-            $this->pNgay_Lap = $caPh2->ngay_lct->toDateString();
+            // SP raw tra ve string (khong phai Carbon) -> phai chuan hoa
+            // truoc khi goi toDateString(), neu khong se fatal.
+            $this->pNgay_Ct  = $this->toDate($caPh2->ngay_ct ?? null);
+            $this->pNgay_Lap = $this->toDate($caPh2->ngay_lct ?? $caPh2->ngay_ct ?? null);
             // Không load các trường tự động: pKht_Tain, pTrang_Thai, pPost2Gl
             // Chỉ load các trường cần thiết từ phiếu cũ
             $this->pMa_Kh     = $caPh2->ma_kh;
