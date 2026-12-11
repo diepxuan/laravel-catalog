@@ -43,6 +43,36 @@ abstract class AbstractReport extends Component
     public ?string $errorMessage = null;
 
     /** @var list<array<string,mixed>> */
+    /**
+     * Resource key -> nhan tieng Viet, cho dong tong hop cua SP SimbaERP.
+     *
+     * Nguon: Model GlCt::dienGiai() (giu 1 nguon duy nhat cho key -> nhan).
+     * Bo sung key moi o day khi gap bao cao khac tra ve.
+     *
+     * @var array<string,string>
+     */
+    protected const SYS_MESSAGES = [
+        '#CARptTMNH_DDK' => 'Dư đầu kỳ',
+        '#CARptTMNH_DCK' => 'Dư cuối kỳ',
+        '#CARptTMNH_TPS' => 'Tổng phát sinh trong kỳ',
+        '#GLRpt_TPS' => 'Tổng phát sinh',
+    ];
+
+    /**
+     * Map `ma_ct` -> route name form sửa chứng từ.
+     *
+     * CHỈ khai báo loại chứng từ ĐÃ CÓ form edit trong Portal. Loại chưa port
+     * (CA1 Phiếu thu, CA2 Phiếu chi...) không có ở đây -> nút "Mở chứng từ"
+     * tự ẩn. Khi port thêm form, thêm 1 dòng vào map này.
+     *
+     * @var array<string,string>
+     */
+    protected const VOUCHER_EDIT_ROUTES = [
+        'CA4' => 'ca.vch.cavchca4.edit',
+        'PO3' => 'po.vch.povchpo3.edit',
+        'SO3' => 'so.vch.sovchso3.edit',
+    ];
+
     public array $rows = [];
 
     /** @var list<string> */
@@ -240,6 +270,48 @@ abstract class AbstractReport extends Component
     {
         $this->selectedRowIndex = null;
         $this->selectedRow = [];
+    }
+
+    /**
+     * URL form sửa của chứng từ đang chọn — dùng cho nút "Mở chứng từ".
+     *
+     * Trả `null` khi:
+     *   - dòng không có `ma_ct` hoặc `stt_rec` (dòng tổng, dòng trống)
+     *   - loại chứng từ CHƯA có form edit trong Portal (vd CA1, CA2)
+     *
+     * Nhờ vậy nút chỉ hiện với chứng từ mở được — không bao giờ dẫn tới 404.
+     *
+     * Map `ma_ct` -> route name. Cập nhật khi port thêm form chứng từ:
+     *
+     * | ma_ct | Chứng từ       | Route                     |
+     * |-------|----------------|---------------------------|
+     * | CA4   | Báo nợ NH      | ca.vch.cavchca4.edit      |
+     * | PO3   | Hoá đơn mua    | po.vch.povchpo3.edit      |
+     * | SO3   | Hoá đơn bán    | so.vch.sovchso3.edit      |
+     *
+     * @param array<string,mixed> $row
+     */
+    public function voucherEditUrl(array $row): ?string
+    {
+        $maCt = trim((string) ($row['ma_ct'] ?? ''));
+        $sttRec = trim((string) ($row['stt_rec'] ?? ''));
+
+        if ('' === $maCt || '' === $sttRec) {
+            return null;
+        }
+
+        $routeName = self::VOUCHER_EDIT_ROUTES[$maCt] ?? null;
+
+        if (null === $routeName || !\Illuminate\Support\Facades\Route::has($routeName)) {
+            return null;
+        }
+
+        // Route edit dùng tham số {id} (không phải {stt_rec}) — truyền id.
+        //
+        // absolute = false: metadata SimbaERP chứa host riêng (portaldev...),
+        // KHÔNG phải host đang chạy -> phải lấy path tương đối để link đúng
+        // domain hiện tại của người dùng.
+        return simbaroute($routeName, ['id' => $sttRec], false);
     }
 
     public function exportCsv(): ?StreamedResponse
@@ -498,8 +570,20 @@ abstract class AbstractReport extends Component
             return $manual[$lower];
         }
 
-        return $this->columnLabelMap()[$lower]
-            ?? ReportColumnLabels::allLabels()[$lower]
+        $fromMenu = $this->columnLabelMap()[$lower] ?? null;
+
+        // sysReportResx doi khi ghi nhan chinh ten cot lam nhan (vd
+        // tien_nt -> 'Tien_nt') — do la du lieu SimbaERP chua dat nhan,
+        // KHONG phai nhan that. Khi gap truong hop do, uu tien nhan chung
+        // tu allLabels() de man hinh doc duoc.
+        // mb_strcasecmp() KHONG ton tai trong PHP (chi co strcasecmp) ->
+        // dung so sanh sau khi lowercase de an toan voi tieng Viet.
+        if (null !== $fromMenu && mb_strtolower($fromMenu) !== $lower) {
+            return $fromMenu;
+        }
+
+        return ReportColumnLabels::allLabels()[$lower]
+            ?? $fromMenu
             ?? $column;
     }
 
@@ -543,7 +627,15 @@ abstract class AbstractReport extends Component
             return self::csvValue($value);
         }
 
-        return $this->formatCellValue($value, $this->columnFormatMap()[$column] ?? null);
+        // SP SimbaERP tra ve ten cot KHONG nhat quan ve hoa/thuong
+        // (vd `Tien`, `Tien_nt`) trong khi sysReportResx dung chu thuong
+        // (`tien`, `tien_nt`). Phai tra ca 2 dang, neu khong cot se khong
+        // duoc format va hien so tho (vd 46040008.0000 thay vi 46 040 008.0000).
+        $format = $this->columnFormatMap()[$column]
+            ?? $this->columnFormatMap()[mb_strtolower($column)]
+            ?? null;
+
+        return $this->formatCellValue($value, $format);
     }
 
     /**
@@ -650,20 +742,57 @@ abstract class AbstractReport extends Component
     protected function rowToArray(mixed $row): array
     {
         if (\is_array($row)) {
-            return $row;
+            return $this->translateSysMessages($row);
         }
 
         if ($row instanceof \JsonSerializable) {
             $data = $row->jsonSerialize();
 
-            return \is_array($data) ? $data : [];
+            return \is_array($data) ? $this->translateSysMessages($data) : [];
         }
 
         if ($row instanceof \stdClass) {
-            return get_object_vars($row);
+            return $this->translateSysMessages(get_object_vars($row));
         }
 
-        return (array) $row;
+        return $this->translateSysMessages((array) $row);
+    }
+
+    /**
+     * Dich cac dong tong hop cua SP SimbaERP.
+     *
+     * SP tra them cot `bold` (1 = in dam) va `has_sysmsg` (1 = dien_giai la
+     * resource key), vd dong tong phat sinh co dien_giai = '#GLRpt_TPS'.
+     * Neu khong dich, nguoi dung thay chuoi '#GLRpt_TPS' vo nghia.
+     *
+     * Mapping lay tu Model GlCt::dienGiai() — cung nguon voi cac bao cao
+     * dung Eloquent, de 1 key chi dinh nghia 1 noi.
+     *
+     * @param array<string,mixed> $row
+     *
+     * @return array<string,mixed>
+     */
+    protected function translateSysMessages(array $row): array
+    {
+        $message = (string) ($row['dien_giai'] ?? $row['Dien_giai'] ?? '');
+
+        if ('' === $message || !str_starts_with($message, '#')) {
+            return $row;
+        }
+
+        $translated = self::SYS_MESSAGES[$message] ?? null;
+
+        if (null === $translated) {
+            return $row;
+        }
+
+        if (\array_key_exists('dien_giai', $row)) {
+            $row['dien_giai'] = $translated;
+        } elseif (\array_key_exists('Dien_giai', $row)) {
+            $row['Dien_giai'] = $translated;
+        }
+
+        return $row;
     }
 
     protected function spShortName(): string

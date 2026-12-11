@@ -65,37 +65,47 @@
                         Chưa có dữ liệu. Nhập điều kiện lọc rồi bấm Thực hiện.
                     </div>
                 @else
-                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm text-gray-600">
-                        <span>{{ number_format(count($rows)) }} dòng dữ liệu</span>
-                        <x-button-loading class="rounded-md bg-gray-700 px-3 py-1.5 text-sm text-white hover:bg-gray-800"
-                            wire:click="exportCsv">
-                            Xuất Excel
-                        </x-button-loading>
-                    </div>
-
+                    {{-- Panel danh sach: tieu de + bang + footer, theo chuan /simba/so/rpt/sorptbk01 --}}
                     <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-                        <div class="max-h-[calc(100vh-280px)] overflow-x-auto overflow-y-auto">
-                            <table class="w-full text-sm">
-                                <thead class="sticky top-0 bg-gray-50">
+                        <div class="border-b border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700">
+                            Danh sách phiếu
+                        </div>
+                        <div class="max-h-[calc(100vh-320px)] overflow-x-auto overflow-y-auto">
+                            <table class="min-w-max text-left text-xs">
+                                <thead class="sticky top-0 z-10 bg-gray-50 text-gray-500">
                                     <tr>
-                                        <th class="border-b px-3 py-2 text-right text-xs font-semibold text-gray-500">#</th>
+                                        <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">#</th>
                                         @foreach ($columns as $column)
-                                            <th class="border-b px-3 py-2 text-xs font-semibold text-gray-500 {{ $this->isNumericColumn($column) ? 'text-right' : 'text-left' }}"
+                                            <th class="border-b border-gray-200 px-2 py-2 font-medium {{ $this->isNumericColumn($column) ? 'text-right' : 'text-left' }}"
                                                 title="{{ $column }}">
                                                 {{ $this->columnLabel($column) }}
                                             </th>
                                         @endforeach
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody class="divide-y divide-gray-100">
                                     @foreach ($rows as $index => $row)
+                                        @php
+                                            // SP SimbaERP danh dau dong tong hop bang cot `bold`
+                                            // (thuong di kem has_sysmsg=1, dien_giai da duoc dich
+                                            // sang "Tong phat sinh"...). In dam + nen xam nhe de
+                                            // nguoi dung phan biet dong tong voi dong du lieu.
+                                            $isSummaryRow = in_array((string) ($row['bold'] ?? '0'), ['1', 'true'], true);
+                                        @endphp
                                         <tr @class([
                                             'cursor-pointer hover:bg-sky-50',
                                             'bg-sky-50' => ($selectedRowIndex ?? null) === $index,
+                                            'bg-gray-100 font-semibold text-gray-900' => $isSummaryRow,
                                         ]) wire:click="selectRow({{ $index }})">
-                                            <td class="border-b px-3 py-1 text-right text-xs text-gray-400">{{ $index + 1 }}</td>
+                                            <td class="px-2 py-2 text-right tabular-nums text-gray-400">{{ $index + 1 }}</td>
                                             @foreach ($columns as $column)
-                                                <td class="border-b px-3 py-1 text-xs text-gray-700 {{ $this->isNumericColumn($column) ? 'text-right font-mono' : 'text-left' }}">
+                                                <td @class([
+                                                    'px-2 py-2',
+                                                    'text-gray-700' => !$isSummaryRow,
+                                                    'text-gray-900' => $isSummaryRow,
+                                                    'text-right tabular-nums' => $this->isNumericColumn($column),
+                                                    'text-left' => !$this->isNumericColumn($column),
+                                                ])>
                                                     {{ $this->displayValue($row[$column] ?? null, $column) }}
                                                 </td>
                                             @endforeach
@@ -103,6 +113,13 @@
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="flex items-center justify-between border-t border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-500">
+                            <span>{{ number_format(count($rows)) }} dòng dữ liệu</span>
+                            <x-button-loading class="rounded-md bg-gray-700 px-2.5 py-1 text-xs text-white hover:bg-gray-800"
+                                wire:click="exportCsv">
+                                Xuất Excel
+                            </x-button-loading>
                         </div>
                     </div>
 
@@ -113,8 +130,22 @@
                                 <span class="text-sm font-medium text-gray-700">
                                     Chi tiết phiếu #{{ ($selectedRowIndex ?? 0) + 1 }}
                                 </span>
-                                <span class="flex items-center gap-2 font-mono text-xs text-gray-500">
-                                    {{ $this->displayValue($selectedRow['so_ct'] ?? '', 'so_ct') }}
+                                <span class="flex items-center gap-2 text-xs text-gray-500">
+                                    <span class="font-mono">{{ $this->displayValue($selectedRow['so_ct'] ?? '', 'so_ct') }}</span>
+
+                                    {{-- Mo chung tu o TAB MOI (target="_blank") thay vi dieu huong
+                                         trang hien tai -> khong mat ket qua bao cao dang xem.
+                                         Chi hien khi chung tu co form edit trong Portal;
+                                         chung tu chua port (vd CA1/CA2) -> an nut, khong 404. --}}
+                                    @php($voucherUrl = $this->voucherEditUrl($selectedRow))
+                                    @if (null !== $voucherUrl)
+                                        <a href="{{ $voucherUrl }}" target="_blank" rel="noopener noreferrer"
+                                            class="rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-700 hover:bg-yellow-200"
+                                            title="Mở chứng từ trong tab mới">
+                                            Mở chứng từ
+                                        </a>
+                                    @endif
+
                                     <button type="button" class="rounded px-1 text-gray-400 hover:text-gray-700"
                                         title="Bỏ chọn" wire:click="clearSelectedRow">&times;</button>
                                 </span>
