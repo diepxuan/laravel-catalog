@@ -114,7 +114,10 @@
                     @endif
 
                     <div class="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
-                        <div class="max-h-[calc(100vh-280px)] overflow-x-auto overflow-y-auto">
+                        <div class="border-b border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700">
+                            Danh sách phiếu
+                        </div>
+                        <div class="max-h-[calc(100vh-320px)] overflow-x-auto overflow-y-auto">
                             <table class="min-w-max text-left text-xs">
                                 <thead class="sticky top-0 z-10 bg-gray-50 text-gray-500">
                                     <tr>
