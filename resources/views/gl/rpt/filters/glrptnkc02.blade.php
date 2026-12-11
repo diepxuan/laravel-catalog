@@ -1,3 +1,6 @@
+
+<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kỳ báo cáo</h4>
+
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Từ ngày</label>
     <div class="col-span-2">
@@ -5,7 +8,6 @@
         <x-input-error for="pNgay1" class="mt-1" />
     </div>
 </div>
-
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Đến ngày</label>
     <div class="col-span-2">
@@ -13,6 +15,8 @@
         <x-input-error for="pNgay2" class="mt-1" />
     </div>
 </div>
+
+<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kho và điều kiện khác</h4>
 
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Mã ngoại tệ</label>
