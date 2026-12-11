@@ -264,7 +264,13 @@ class Povchpo3Edit extends Component
             return;
         }
 
-        $ncc = ArDmKh::find($value);
+        // ArDmKh co PK composite (ma_cty + ma_kh) -> `find()` chi theo ma_kh
+        // la sai. Bat buoc truy van du 2 dieu kien.
+        $ncc = ArDmKh::query()
+            ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+            ->where('ma_kh', $value)
+            ->first()
+        ;
         if ($ncc) {
             $this->pTen_kh = $ncc->ten_kh ?? '';
             $this->pDia_chi = $ncc->dia_chi ?? '';

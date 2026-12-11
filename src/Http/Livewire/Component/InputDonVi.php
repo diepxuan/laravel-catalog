@@ -108,7 +108,14 @@ class InputDonVi extends Component
         // Load label nếu có value
         if ($value) {
             $modelClass = $this->getModelClass();
-            $item       = $modelClass::withoutGlobalScopes()->find($value);
+            // Bat buoc loc ma_cty tuong minh (global scope onlyFirstCompany da bo).
+            // `find($value)` chi dung khi PK don; voi PK composite phai query
+            // theo ca ma_cty + khoa.
+            $item = $modelClass::query()
+                ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+                ->where((new $modelClass())->getKeyName(), $value)
+                ->first()
+            ;
             if ($item) {
                 $this->search = $item->{$this->label} ?? '';
             }

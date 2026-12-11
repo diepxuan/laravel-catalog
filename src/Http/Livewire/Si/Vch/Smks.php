@@ -126,7 +126,6 @@ class Smks extends Component
         $companyCode = $this->companyCode();
 
         $current = System::query()
-            ->withoutGlobalScope('onlyFirstCompany')
             ->where('ma_cty', $companyCode)
             ->first()
         ;
@@ -137,7 +136,6 @@ class Smks extends Component
     private function currentSystemConfig(): ?SystemConfig
     {
         return SystemConfig::query()
-            ->withoutGlobalScope('onlyFirstCompany')
             ->where('ma_cty', $this->companyCode())
             ->first()
         ;

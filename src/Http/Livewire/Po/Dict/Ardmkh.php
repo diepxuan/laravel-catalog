@@ -40,7 +40,9 @@ class Ardmkh extends Component
 
     public function deleteDoiTuong(string $maKh): void
     {
-        $doiTuong = \Diepxuan\Catalog\Models\Simba\ArDmKh::withoutGlobalScopes()
+        // Bat buoc loc ma_cty tuong minh (global scope onlyFirstCompany da bo).
+        $doiTuong = \Diepxuan\Catalog\Models\Simba\ArDmKh::query()
+            ->where('ma_cty', $this->maCty)
             ->where('ma_kh', $maKh)
             ->first()
         ;

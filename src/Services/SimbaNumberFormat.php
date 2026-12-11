@@ -63,7 +63,11 @@ class SimbaNumberFormat
         ];
 
         try {
-            $setup = SiSetup::query()->first();
+            // Bat buoc loc ma_cty tuong minh (global scope onlyFirstCompany da bo).
+            $setup = SiSetup::query()
+                ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+                ->first()
+            ;
         } catch (\Throwable) {
             return self::$config = $defaults;
         }

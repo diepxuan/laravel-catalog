@@ -222,7 +222,10 @@ class Cavchca2Edit extends Component
             // Các trường pT_Thue, pT_TT, pT_Thue_Nt, pT_TT_Nt sẽ tự động tính toán lại
 
             // Load chi tiết
-            $caCt2s = CaCt2::where('stt_rec', $this->pStt_Rec)
+            // Bat buoc loc ma_cty tuong minh (global scope onlyFirstCompany da bo).
+            $caCt2s = CaCt2::query()
+                ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+                ->where('stt_rec', $this->pStt_Rec)
                 ->orderBy('stt_rec0')
                 ->get()
             ;
@@ -586,7 +589,7 @@ class Cavchca2Edit extends Component
         }
 
 
-        $this->pKh = ArDmKh::where('ma_kh', $this->pMa_Kh)->first();
+        $this->pKh = ArDmKh::query()->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())->where('ma_kh', $this->pMa_Kh)->first();
         if ($this->pKh) {
             $this->pDien_Giai = 'Thanh toán nhà cung cấp ' . $this->pKh->ten_kh;
             $this->pDia_Chi   = $this->pKh->dia_chi ?? '';
@@ -826,7 +829,7 @@ class Cavchca2Edit extends Component
     {
         // diepxuan/laravel-catalog/resources/views/ca/vch/baono/phieubaono.blade.php
         return view('catalog::ca.vch.cavchca2-edit', [
-            'arDmKhs' => ArDmKh::all(),
+            'arDmKhs' => ArDmKh::query()->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())->orderBy('ma_kh')->get(),
         ]);
     }
 

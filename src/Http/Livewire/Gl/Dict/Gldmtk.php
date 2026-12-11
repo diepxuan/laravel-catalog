@@ -23,8 +23,11 @@ class Gldmtk extends Component
 
     public function mount(): void
     {
-        // \Debugbar::info($this->timer);
-        $this->glDmTks = GlDmTkModel::all();
+        // Bat buoc loc ma_cty tuong minh (global scope onlyFirstCompany da bo).
+        $this->glDmTks = GlDmTkModel::query()
+            ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+            ->get()
+        ;
     }
 
     public function updated($property): void

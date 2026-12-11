@@ -105,13 +105,10 @@ class ArDmKh extends SimbaModel
         return $this->glCts()->exists();
     }
 
-    /**
-     * Boot model và thêm global scopes.
+    /*
+     * KHÔNG còn global scope `orderByMaKh` (đã bỏ).
+     *
+     * Cùng chính sách với `SModel`: không lọc/sắp xếp ngầm. Caller tự thêm
+     * `->orderBy('ma_kh')` ở chỗ cần thứ tự ổn định (vd đổ dropdown).
      */
-    protected static function booted(): void
-    {
-        static::addGlobalScope('orderByMaKh', static function ($query): void {
-            $query->orderBy('ma_kh');
-        });
-    }
 }

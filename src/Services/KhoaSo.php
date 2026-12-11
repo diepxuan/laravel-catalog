@@ -63,7 +63,6 @@ class KhoaSo
 
         try {
             $ngayKs = SystemConfig::query()
-                ->withoutGlobalScope('onlyFirstCompany')
                 ->where('ma_cty', $maCty)
                 ->value('ngay_ks')
             ;

@@ -225,7 +225,11 @@ class Sovchso3Edit extends Component
         // gh_no là field chỉ hiển thị, lấy từ danh mục khách hàng theo
         // simba-docs/asia/so/vouchers/SO3.md (GetKhInfo), không lưu trên dòng PH.
         if ('' !== $this->pMa_kh) {
-            $customer = ArDmKh::find($this->pMa_kh);
+            $customer = ArDmKh::query()
+                ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+                ->where('ma_kh', $this->pMa_kh)
+                ->first()
+            ;
             if (null !== $customer) {
                 $this->pGh_no = (float) ($customer->gh_no ?? 0);
             }
@@ -246,7 +250,11 @@ class Sovchso3Edit extends Component
             return;
         }
 
-        $customer = ArDmKh::find((string) $value);
+        $customer = ArDmKh::query()
+            ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+            ->where('ma_kh', (string) $value)
+            ->first()
+        ;
         if (null === $customer) {
             $this->resetCustomerInfo();
             session()->flash('warning', 'Không tìm thấy khách hàng trong danh mục ARDMKH.');

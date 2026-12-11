@@ -139,7 +139,10 @@ class SimbaMetadataService
     protected function load(string $dataset): Collection|EloquentCollection
     {
         return match ($dataset) {
-            self::DATASET_SI_DM_CT            => SiDmCt::query()->get(),
+            // Bat buoc loc ma_cty tuong minh (global scope onlyFirstCompany da bo).
+            self::DATASET_SI_DM_CT            => SiDmCt::query()
+                ->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())
+                ->get(),
             self::DATASET_SYS_MENU            => $this->mergedMenus(),
             self::DATASET_SYS_DICTIONARY_INFO => SysDictionaryInfo::query()
                 ->select(['menuid', 'code_name', 'table_name', 'PK', 'carry_field_list'])

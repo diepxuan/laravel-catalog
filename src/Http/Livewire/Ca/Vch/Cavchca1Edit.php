@@ -571,7 +571,7 @@ class Cavchca1Edit extends Component
         }
 
 
-        $this->pKh = ArDmKh::where('ma_kh', $this->pMa_Kh)->first();
+        $this->pKh = ArDmKh::query()->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())->where('ma_kh', $this->pMa_Kh)->first();
         if ($this->pKh) {
             $this->pDien_Giai = 'Thanh toán nhà cung cấp ' . $this->pKh->ten_kh;
             $this->pDia_Chi   = $this->pKh->dia_chi ?? '';
@@ -806,7 +806,7 @@ class Cavchca1Edit extends Component
     {
         // diepxuan/laravel-catalog/resources/views/ca/vch/baono/phieubaono.blade.php
         return view('catalog::ca.vch.cavchca1-edit', [
-            'arDmKhs' => ArDmKh::all(),
+            'arDmKhs' => ArDmKh::query()->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())->orderBy('ma_kh')->get(),
         ]);
     }
 
