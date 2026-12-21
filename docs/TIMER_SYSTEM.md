@@ -228,7 +228,7 @@ Timer system uses these session keys:
 ### Run tests
 
 ```bash
-cd /root/.openclaw/workspace/projects/portal
+cd /data/portal
 phpunit diepxuan/laravel-catalog/tests/Unit/Config/TimerConfigTest.php
 phpunit diepxuan/laravel-catalog/tests/Unit/Services/CatalogServiceTimerTest.php
 ```
