@@ -42,8 +42,10 @@ final class SimbaMenuRouteMetadata
             'source_type' => self::TYPE_UTILITY,
         ],
         '90.40.17' => [
-            'route_name'  => 'system.company',
-            'url'         => '/hethong/company',
+            // Task 363: map sang route moi `si.vch.company` (/simba/si/vch/company).
+            // Route cu /hethong/company (system.company) VAN GIU NGUYEN (navigation-menu dung).
+            'route_name'  => 'si.vch.company',
+            'url'         => '/simba/si/vch/company',
             'source_type' => self::TYPE_UTILITY,
         ],
     ];

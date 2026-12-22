@@ -40,7 +40,7 @@ final class MeController
                     'name'  => $user?->name,
                     'email' => $user?->email,
                 ],
-                'company'    => $this->currentCompany(),
+                'company'    => $this->currentCompany($request),
                 'companies'  => $this->companies(),
                 'year'       => $this->currentYear(),
                 'context'    => [
@@ -56,22 +56,33 @@ final class MeController
     }
 
     /**
-     * Công ty hiện tại (session `selected_company` hoặc mặc định).
+     * Công ty hiện tại — **ưu tiên header `X-Company-Id`** rồi mới tới session.
+     *
+     * Trước đây hàm này gọi thẳng CatalogService (chỉ đọc session) nên
+     * client gửi `X-Company-Id: 002` vẫn nhận company `001` — sai với mọi
+     * endpoint khác (đều đi qua `RequestContext`). Sửa: dùng `RequestContext`
+     * để thống nhất một nguồn xác định công ty.
      *
      * @return null|array{ma_cty: string, ten_cty: string}
      */
-    private function currentCompany(): ?array
+    private function currentCompany(Request $request): ?array
     {
-        $company = $this->safe(fn () => catalog()->company());
+        $context = app(\Diepxuan\Catalog\Support\RequestContext::class);
 
-        if (null === $company) {
+        $maCty = $this->safe(fn (): string => $context->company());
+
+        if (null === $maCty) {
             return null;
         }
 
-        return [
-            'ma_cty'  => (string) ($company->ma_cty ?? ''),
-            'ten_cty' => (string) ($company->ten_cty ?? ''),
-        ];
+        // Tra ten_cty trong danh sach cong ty duoc phep.
+        foreach ($this->companies() as $company) {
+            if ($company['ma_cty'] === $maCty) {
+                return $company;
+            }
+        }
+
+        return ['ma_cty' => $maCty, 'ten_cty' => ''];
     }
 
     /**
