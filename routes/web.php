@@ -211,6 +211,12 @@ Route::middleware([CorpAutoLogin::class])->group(static function (): void {
     Route::prefix('simba')->name('simba.')->group(static function (): void {
         Route::get('/', SimbaPage::class)->name('index');
         Route::post('si/vch/year/select', [YearController::class, 'select'])->name('si.vch.year.select');
+
+        // Task 365: Quan ly website (Magento). KHONG co menu trong sysMenu nen
+        // khong the map qua SimbaMenuRouteMetadata -> khai bao route tuong minh
+        // (truoc Route::get('/{module}/{kind}/{slug}') generic).
+        Route::get('si/vch/website', \Diepxuan\Catalog\Http\Livewire\Si\Vch\Website::class)
+            ->name('si.vch.website');
         Route::get('/{module}/{kind}', SimbaPage::class)
             ->where([
                 'module' => '[a-z0-9-]+',
