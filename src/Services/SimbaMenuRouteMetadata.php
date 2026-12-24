@@ -55,6 +55,13 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/gl/rpt/glrptf5th01',
             'source_type' => self::TYPE_REPORT,
         ],
+        // Task 487: menu F5 co `type=''` (khong co DLL/code_name) -> khong tu sinh
+        // route. Map thu cong sang bao cao F5 da port (Gl\Rpt\Glrptf5nkc07).
+        '02.80.08' => [
+            'route_name'  => 'gl.rpt.glrptf5nkc07',
+            'url'         => '/simba/gl/rpt/glrptf5nkc07',
+            'source_type' => self::TYPE_REPORT,
+        ],
     ];
 
     private ?array $routes = null;
