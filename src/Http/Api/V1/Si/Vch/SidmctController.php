@@ -38,7 +38,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/si/vch/sidmct         danh sách (`?search=`, `?phan_he=`)
  * - GET /api/v1/si/vch/sidmct/{ma_ct} chi tiết
  */
-final class SidmctController
+class SidmctController
 {
     /**
      * GET /api/v1/si/vch/sidmct
