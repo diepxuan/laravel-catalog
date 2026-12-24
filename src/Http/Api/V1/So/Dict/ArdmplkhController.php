@@ -49,7 +49,7 @@ use InvalidArgumentException;
  * - PUT    /api/v1/so/dict/ardmplkh/{key}     cập nhật
  * - DELETE /api/v1/so/dict/ardmplkh/{key}     xoá
  */
-final class ArdmplkhController
+class ArdmplkhController
 {
     /**
      * GET /api/v1/so/dict/ardmplkh
