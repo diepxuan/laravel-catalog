@@ -77,7 +77,7 @@ class Povchpo3 extends Component
         $sets = AsPOFilt3::callWithDataSets([
             'pKeyPh' => AsPOFilt3::keyPh(
                 $maCty,
-                self::MA_CT,
+                static::MA_CT,
                 \CatalogService::timerFrom(),
                 \CatalogService::timerTo(),
                 $this->pMa_kh,
