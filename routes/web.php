@@ -212,6 +212,26 @@ Route::middleware([CorpAutoLogin::class])->group(static function (): void {
         Route::get('/', SimbaPage::class)->name('index');
         Route::post('si/vch/year/select', [YearController::class, 'select'])->name('si.vch.year.select');
 
+        // Task 366: So du ban dau (Balance) — 10 component chuyen tu
+        // /hethong/balance/* sang /simba/gl/balance/*.
+        // Menu 90.40.14 chi co 1 route `system.balance.index`, khong co
+        // metadata cho 9 man con -> khai bao tuong minh (truoc generic route).
+        \Illuminate\Support\Facades\Route::prefix('gl/balance')
+            ->name('gl.balance.')
+            ->group(static function (): void {
+                \Illuminate\Support\Facades\Route::get('/', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\Index::class)->name('index');
+                \Illuminate\Support\Facades\Route::get('account-opening', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\AccountOpening::class)->name('account-opening');
+                \Illuminate\Support\Facades\Route::get('transfer', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\Transfer::class)->name('transfer');
+                \Illuminate\Support\Facades\Route::get('accounts-receivable', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\AccountsReceivable::class)->name('accounts-receivable');
+                \Illuminate\Support\Facades\Route::get('accounts-payable', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\AccountsPayable::class)->name('accounts-payable');
+                \Illuminate\Support\Facades\Route::get('inventory-opening', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\InventoryOpening::class)->name('inventory-opening');
+                \Illuminate\Support\Facades\Route::get('inventory-opening-ntxt', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\InventoryOpeningNtxt::class)->name('inventory-opening-ntxt');
+                \Illuminate\Support\Facades\Route::get('inventory-transfer', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\InventoryTransfer::class)->name('inventory-transfer');
+                \Illuminate\Support\Facades\Route::get('work-in-progress', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\WorkInProgress::class)->name('work-in-progress');
+                \Illuminate\Support\Facades\Route::get('cumulative-transactions', \Diepxuan\Catalog\Http\Livewire\Gl\Balance\CumulativeTransactions::class)->name('cumulative-transactions');
+            });
+
+
         // Task 365: Quan ly website (Magento). KHONG co menu trong sysMenu nen
         // khong the map qua SimbaMenuRouteMetadata -> khai bao route tuong minh
         // (truoc Route::get('/{module}/{kind}/{slug}') generic).

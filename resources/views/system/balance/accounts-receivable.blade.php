@@ -1,7 +1,7 @@
-<x-catalog::head-title>{{ __('"$title"') }}</x-catalog::head-title>
+<x-catalog::head-title>{{ __('Số dư ban đầu công nợ phải thu') }}</x-catalog::head-title>
 <x-slot name="header">
     <h2 class="text-xl font-semibold leading-tight text-gray-800">
-        {{ __('"$title"') }}
+        {{ __('Số dư ban đầu công nợ phải thu') }}
     </h2>
 </x-slot>
 
