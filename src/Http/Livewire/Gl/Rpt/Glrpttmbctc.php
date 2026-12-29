@@ -68,6 +68,15 @@ class Glrpttmbctc extends AbstractReport
     /** Giá trị `mau` thật trong DB (`GlMauBctcTm*`). */
     public string $pMauValue = '200';
 
+    /** Tiêu đề báo cáo (txtTieu_De) — ảnh: "THUYẾT MINH BÁO CÁO TÀI CHÍNH". */
+    public string $pTieu_de = 'THUYẾT MINH BÁO CÁO TÀI CHÍNH';
+
+    protected function initialiseFilters(): void
+    {
+        $this->pNgay1 ??= now()->startOfMonth()->toDateString();
+        $this->pNgay2 ??= now()->endOfMonth()->toDateString();
+    }
+
     protected function spClass(): string
     {
         return self::MAU_SP[$this->pMa_mau] ?? self::MAU_SP['VII'];
@@ -84,6 +93,18 @@ class Glrpttmbctc extends AbstractReport
             'pNgay1'  => $this->pNgay1,
             'pNgay2'  => $this->pNgay2,
         ];
+    }
+
+    /**
+     * Gioi han 300 dong (nhat quan cac report khac).
+     */
+    public function submit(): void
+    {
+        parent::submit();
+
+        if (count($this->rows) > 300) {
+            $this->rows = array_slice($this->rows, 0, 300);
+        }
     }
 
     public function render(): View
