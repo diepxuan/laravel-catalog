@@ -32,10 +32,20 @@ final class Povchpo5DetailResource extends JsonResource
             'ma_vt'     => $this->str('ma_vt'),
             'ten_vt'    => $this->str('ten_vt'),
             'dvt'       => $this->str('dvt'),
+            // Task 602 — lưới chi tiết 17 cột theo ảnh SimbaERP.
+            'ma_kho'    => $this->str('ma_kho'),
+            'ton_kho'   => $this->num('ton_kho'),
             'so_luong'  => $this->num('so_luong'),
             'gia'       => $this->num('gia'),
             'tien'      => $this->num('tien'),
+            'ts_gtgt'   => $this->num('ts_gtgt'),
             'thue_gtgt' => $this->num('thue_gtgt'),
+            'ma_lo'     => $this->str('ma_lo'),
+            'ma_hd'     => $this->str('ma_hd'),
+            'ma_bp'     => $this->str('ma_bp'),
+            'ma_phi'    => $this->str('ma_phi'),
+            'ma_spct'   => $this->str('ma_spct'),
+            'so_pn'     => $this->str('so_pn'),
         ];
     }
 

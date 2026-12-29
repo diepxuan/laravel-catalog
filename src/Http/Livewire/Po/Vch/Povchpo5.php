@@ -6,6 +6,7 @@ namespace Diepxuan\Catalog\Http\Livewire\Po\Vch;
 
 use Diepxuan\Simba\StoredProcedures\AsPOFilt5;
 use Diepxuan\Simba\StoredProcedures\AsPOGetCT5;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Component;
 
@@ -216,15 +217,47 @@ class Povchpo5 extends Component
                     'pStt_rec' => $sttRec,
                     'pStruct' => '0',
                 ]))->map(static fn ($r) => (object) [
+                    // Task 602 — ảnh `po5-phieu-xuat-tra-lai-ncc.webp` lưới chi tiết
+                    // 16 cột: Mã hàng, Tên hàng, Đvt, Kho, Tồn, Số lượng,
+                    // Đơn giá VND, Thành tiền VND, %VAT, VAT VND, Lô, Hợp đồng,
+                    // Bộ phận, Phí, SPCT, Số PN.
                     'stt_rec0' => $r->stt_rec0 ?? '',
                     'ma_vt' => $r->ma_vt ?? '',
                     'ten_vt' => $r->ten_vt ?? '',
                     'dvt' => $r->dvt ?? '',
+                    'ma_kho' => $r->ma_kho ?? '',
+                    'ton_kho' => 0,
                     'so_luong' => $r->so_luong ?? 0,
                     'gia' => $r->gia ?? 0,
                     'tien' => $r->tien ?? 0,
+                    'ts_gtgt' => $r->ts_gtgt ?? 0,
                     'thue_gtgt' => $r->thue_gtgt ?? 0,
+                    'ma_lo' => $r->ma_lo ?? '',
+                    'ma_hd' => $r->ma_hd ?? '',
+                    'ma_bp' => $r->ma_bp ?? '',
+                    'ma_phi' => $r->ma_phi ?? '',
+                    'ma_spct' => $r->ma_spct ?? '',
+                    'so_pn' => $r->so_pn ?? '',
                 ]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        // Task 602 — bổ sung `ton_kho` từ Indmvt (asPOGetCT5 chỉ trả `gia_ton`,
+        // còn `ton` của SP là CAST(0)). Đúng nguồn PO1 đã dùng.
+        if ($chiTiet->isNotEmpty()) {
+            try {
+                $maVts = $chiTiet->pluck('ma_vt')->filter()->unique()->values()->all();
+                $ton = DB::connection('sqlsrv')->table('Indmvt')
+                    ->where('ma_cty', $maCty)
+                    ->whereIn('ma_vt', $maVts)
+                    ->pluck('ton_kho', 'ma_vt');
+                $chiTiet = $chiTiet->map(static function ($row) use ($ton) {
+                    $row->ton_kho = (float) ($ton[$row->ma_vt] ?? 0);
+
+                    return $row;
+                });
             } catch (\Throwable $e) {
                 report($e);
             }

@@ -183,11 +183,32 @@ class Povchpo5Query
         $companyCode = $this->resolveCompanyCode($maCty);
         $this->assertCompanyAccess($companyCode);
 
-        return AsPOGetCT5::call([
+        $rows = AsPOGetCT5::call([
             'pMa_cty'  => $companyCode,
             'pStt_rec' => trim($sttRec),
             'pStruct'  => '0',
         ]);
+
+        // Task 602: bổ sung ton_kho từ Indmvt (asPOGetCT5 chỉ trả gia_ton,
+        // cột ton của SP là CAST(0)) — đúng nguồn web Povchpo5 + PO1.
+        $maVts = $rows->pluck('ma_vt')->filter()->unique()->values()->all();
+        if (!empty($maVts)) {
+            $ton = \Illuminate\Support\Facades\DB::connection('sqlsrv')
+                ->table('Indmvt')
+                ->where('ma_cty', $companyCode)
+                ->whereIn('ma_vt', $maVts)
+                ->pluck('ton_kho', 'ma_vt');
+
+            $rows = $rows->map(static function ($r) use ($ton): object {
+                if (!isset($r->ton_kho)) {
+                    $r->ton_kho = (float) ($ton[$r->ma_vt] ?? 0);
+                }
+
+                return $r;
+            });
+        }
+
+        return $rows;
     }
 
     private function escape(string $value): string
