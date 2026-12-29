@@ -19,6 +19,13 @@
                 class="mt-1 w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-sm shadow-sm" />
         </div>
         <span class="ml-auto text-xs text-gray-500">{{ $total }} kết quả (hiển thị {{ $shown }})</span>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ simbaroute('so.vch.sotaout.create') }}"
+                class="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700">Mới</a>
+            <button type="button"
+                class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                onclick="window.print()">In</button>
+        </div>
     </div>
 
     @if ($errorMessage)
@@ -37,6 +44,7 @@
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Tên khách hàng</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500">Tổng tiền</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500">Tổng thuế</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500"></th>
                 </tr>
             </thead>
             <tbody>
@@ -50,9 +58,15 @@
                         <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $item->ten_kh }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $item->t_tien, 2) }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $item->t_thue, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right">
+                            <div class="inline-flex gap-1">
+                                <a href="{{ simbaroute('so.vch.sotaout.edit', ['id' => $item->stt_rec]) }}"
+                                    class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Xem/Xoá</a>
+                            </div>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="px-3 py-8 text-center text-gray-500">Không có hoá đơn đầu ra nào.</td></tr>
+                    <tr><td colspan="9" class="px-3 py-8 text-center text-gray-500">Không có hoá đơn đầu ra nào.</td></tr>
                 @endforelse
             </tbody>
         </table>
