@@ -89,14 +89,16 @@ final class Inrptthn02Query
     /**
      * Gia tri loc: null neu khong truyen/rong (web gui null -> SP bo qua dieu kien).
      */
-    private function val(array $q, string $key): ?string
+    private function val(array $q, string $key): string
     {
+        // Task 616 (API doi xung AbstractReport::normalizePayload): SP report
+        // loc theo mau `(@p = '' OR col = @p)`; NULL khien `NULL = ''` ->
+        // UNKNOWN va SP loai toan bo dong chi tiet (chi con dong tong).
+        // Mac dinh Simba la chuoi rong '' = "tat ca" -> ep null/thieu thanh ''.
         if (!isset($q[$key])) {
-            return null;
+            return '';
         }
 
-        $value = trim((string) $q[$key]);
-
-        return '' === $value ? null : $value;
+        return trim((string) $q[$key]);
     }
 }
