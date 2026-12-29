@@ -40,6 +40,13 @@ use Illuminate\Http\Request;
  * **300 dòng đầu**. API **bắt buộc** `?page=&per_page=` (mặc định 50, tối đa
  * 200 — quy ước README §6).
  *
+ * ## Tìm kiếm nâng cao (Task 598)
+ *
+ * 17 tiêu chí: header `ngay_ct1/2`, `so_ct1/2`, `so_tien1/2`, `ma_kh`, `ma_gd`,
+ * `nguoi_gd`, `dien_giai` (INPH3) + chi tiết `ma_khox`, `ma_khon`, `ma_lo`,
+ * `ma_vt`, `tk_no`, `tk_vt`, `ma_hd`, `ma_bp`, `ma_phi`, `ma_spct` (INCT3).
+ * Query dựng `pKeyPh`/`pKeyCt` bằng `escape()` (không raw client WHERE).
+ *
  * ## Master-detail — 3 endpoint
  *
  * | Method | Endpoint | Nội dung |
@@ -71,21 +78,37 @@ class Invchin3Controller
     public function index(Request $request, Invchin3Query $query): JsonResponse
     {
         $validated = $request->validate([
-            'page'     => ['nullable', 'integer', 'min:1'],
-            'per_page' => ['nullable', 'integer', 'min:1', 'max:' . self::PER_PAGE_MAX],
-            'search'   => ['nullable', 'string', 'max:100'],
-            'ma_kh'    => ['nullable', 'string', 'max:20'],
-            'ma_cty'   => ['nullable', 'string', 'max:3'],
+            'page'      => ['nullable', 'integer', 'min:1'],
+            'per_page'  => ['nullable', 'integer', 'min:1', 'max:' . self::PER_PAGE_MAX],
+            'search'    => ['nullable', 'string', 'max:100'],
+            'ma_kh'     => ['nullable', 'string', 'max:20'],
+            'ma_cty'    => ['nullable', 'string', 'max:3'],
+            // Task 598 — 17 tiêu chí tìm kiếm nâng cao (frmInVchIN3Find).
+            'ngay_ct1'  => ['nullable', 'date'],
+            'ngay_ct2'  => ['nullable', 'date', 'after_or_equal:ngay_ct1'],
+            'so_ct1'    => ['nullable', 'string', 'max:20'],
+            'so_ct2'    => ['nullable', 'string', 'max:20'],
+            'so_tien1'  => ['nullable', 'numeric'],
+            'so_tien2'  => ['nullable', 'numeric'],
+            'ma_gd'     => ['nullable', 'string', 'max:10'],
+            'nguoi_gd'  => ['nullable', 'string', 'max:50'],
+            'dien_giai' => ['nullable', 'string', 'max:255'],
+            'ma_khox'   => ['nullable', 'string', 'max:20'],
+            'ma_khon'   => ['nullable', 'string', 'max:20'],
+            'ma_lo'     => ['nullable', 'string', 'max:20'],
+            'ma_vt'     => ['nullable', 'string', 'max:20'],
+            'tk_no'     => ['nullable', 'string', 'max:20'],
+            'tk_vt'     => ['nullable', 'string', 'max:20'],
+            'ma_hd'     => ['nullable', 'string', 'max:20'],
+            'ma_bp'     => ['nullable', 'string', 'max:20'],
+            'ma_phi'    => ['nullable', 'string', 'max:20'],
+            'ma_spct'   => ['nullable', 'string', 'max:20'],
         ]);
 
         $page    = (int) ($validated['page'] ?? 1);
         $perPage = (int) ($validated['per_page'] ?? self::PER_PAGE_DEFAULT);
 
-        $rows = $query->list(
-            $validated['search'] ?? null,
-            $validated['ma_kh'] ?? null,
-            $validated['ma_cty'] ?? null,
-        );
+        $rows = $query->list($validated);
 
         $total  = $rows->count();
         $offset = ($page - 1) * $perPage;

@@ -82,33 +82,95 @@ class Invchin3Query
      *
      * @return Collection<int, object>
      */
-    public function list(?string $search = null, ?string $maKh = null, ?string $maCty = null): Collection
+    public function list(array|string|null $filters = null, ?string $maKh = null, ?string $maCty = null): Collection
     {
-        $companyCode = $this->resolveCompanyCode($maCty);
+        // Tương thích signature cũ: list(?string $search, ?string $maKh, ?string $maCty).
+        if (\is_string($filters) || null === $filters) {
+            $filters = [
+                'search' => $filters,
+                'ma_kh'  => $maKh,
+            ];
+        }
+
+        $companyCode = $this->resolveCompanyCode($maCty ?? ($filters['ma_cty'] ?? null));
         $this->assertCompanyAccess($companyCode);
 
+        $f = static fn (string $k): string => trim((string) ($filters[$k] ?? ''));
+        $esc = fn (string $v): string => $this->escape($v);
+
         $keyPh = [
-            "ma_cty = '" . $this->escape($companyCode) . "'",
-            "ma_ct = '" . $this->escape(self::MA_CT) . "'",
+            "ma_cty = '" . $esc($companyCode) . "'",
+            "ma_ct = '" . $esc(self::MA_CT) . "'",
         ];
 
-        $keyword = trim((string) ($search ?? ''));
-
+        $keyword = $f('search');
         if ('' !== $keyword) {
-            $s = $this->escape($keyword);
+            $s = $esc($keyword);
             $keyPh[] = "(so_ct like N'%{$s}%' or so_hd like N'%{$s}%' or ma_kh like N'%{$s}%')";
         }
 
-        $maKhValue = trim((string) ($maKh ?? ''));
+        if ('' !== $f('ma_kh')) {
+            $keyPh[] = "ma_kh like N'" . $esc($f('ma_kh')) . "%'";
+        }
 
-        if ('' !== $maKhValue) {
-            $s = $this->escape($maKhValue);
-            $keyPh[] = "ma_kh like N'{$s}%'";
+        // Task 598 — Tìm kiếm nâng cao (frmInVchIN3Find + frmVoucherFind).
+        if ('' !== $f('ngay_ct1')) {
+            $keyPh[] = "ngay_ct >= '" . $esc($f('ngay_ct1')) . "'";
+        }
+        if ('' !== $f('ngay_ct2')) {
+            $keyPh[] = "ngay_ct <= '" . $esc($f('ngay_ct2')) . " 23:59:59'";
+        }
+
+        if ('' !== $f('so_ct1') && '' !== $f('so_ct2')) {
+            $keyPh[] = "(so_ct between N'" . $esc($f('so_ct1')) . "' and N'" . $esc($f('so_ct2')) . "')";
+        } elseif ('' !== $f('so_ct1')) {
+            $keyPh[] = "so_ct >= N'" . $esc($f('so_ct1')) . "'";
+        } elseif ('' !== $f('so_ct2')) {
+            $keyPh[] = "so_ct <= N'" . $esc($f('so_ct2')) . "'";
+        }
+
+        if ('' !== $f('so_tien1') && '' !== $f('so_tien2')) {
+            $keyPh[] = '(t_tien_nt between ' . (float) $f('so_tien1') . ' and ' . (float) $f('so_tien2') . ')';
+        } elseif ('' !== $f('so_tien1')) {
+            $keyPh[] = 't_tien_nt >= ' . (float) $f('so_tien1');
+        } elseif ('' !== $f('so_tien2')) {
+            $keyPh[] = 't_tien_nt <= ' . (float) $f('so_tien2');
+        }
+
+        if ('' !== $f('ma_gd')) {
+            $keyPh[] = "ma_gd like N'" . $esc($f('ma_gd')) . "%'";
+        }
+        if ('' !== $f('nguoi_gd')) {
+            $keyPh[] = "nguoi_gd like N'%" . $esc($f('nguoi_gd')) . "%'";
+        }
+        if ('' !== $f('dien_giai')) {
+            $keyPh[] = "dien_giai like N'%" . $esc($f('dien_giai')) . "%'";
+        }
+
+        // Thông tin chi tiết → INCT3 (SP lọc `stt_rec in (select ... InCt3 where @pKeyCt)`).
+        $ctFilter = "ma_cty = '" . $esc($companyCode) . "'";
+        foreach ([
+            'ma_khox' => 'ma_khox',
+            'ma_khon' => 'ma_khon',
+            'ma_lo'   => 'ma_lo',
+            'ma_vt'   => 'ma_vt',
+            'tk_no'   => 'tk_no',
+            'tk_vt'   => 'tk_vt',
+            'ma_hd'   => 'ma_hd',
+            'ma_bp'   => 'ma_bp',
+            'ma_phi'  => 'ma_phi',
+            'ma_spct' => 'ma_spct',
+        ] as $key => $col) {
+            $val = $f($key);
+            if ('' === $val) {
+                continue;
+            }
+            $ctFilter .= " and {$col} like N'" . $esc($val) . "%'";
         }
 
         return AsINFilt3::call([
             'pKeyPh' => implode(' and ', $keyPh),
-            'pKeyCt' => "ma_cty = '" . $this->escape($companyCode) . "'",
+            'pKeyCt' => $ctFilter,
         ]);
     }
 
