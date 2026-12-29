@@ -13,8 +13,14 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\In\Vch;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsGetSttRec;
+use Diepxuan\Simba\StoredProcedures\AsINDelCt3;
+use Diepxuan\Simba\StoredProcedures\AsINDelPH3;
 use Diepxuan\Simba\StoredProcedures\AsINFilt3;
 use Diepxuan\Simba\StoredProcedures\AsINGetCt3;
+use Diepxuan\Simba\StoredProcedures\AsINInsCT3;
+use Diepxuan\Simba\StoredProcedures\AsINInsPH3;
+use Diepxuan\Simba\StoredProcedures\AsINUpdPH3;
 use Illuminate\Support\Collection;
 
 /**
@@ -55,7 +61,7 @@ use Illuminate\Support\Collection;
  * - `asINFilt3` (pKeyPh, pKeyCt) — danh sách header
  * - `asINGetCt3` (pMa_cty, pStt_rec) — chi tiết
  */
-final class Invchin3Query
+class Invchin3Query
 {
     use ResolvesCompany;
 
@@ -156,5 +162,217 @@ final class Invchin3Query
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Sinh `stt_rec` mới cho IN3 — `asGetSttRec` (pMa_cty, pMa_ct).
+     *
+     * @param null|string $maCty
+     *
+     * @return string rỗng nếu SP không trả về
+     */
+    public function newSttRec(?string $maCty = null, string $maCt = 'IN3'): string
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $rows = AsGetSttRec::call([
+            'pMa_cty' => $companyCode,
+            'pMa_ct'  => $maCt,
+        ]);
+        $first = $rows->first();
+
+        if (null === $first) {
+            return '';
+        }
+
+        $arr = \is_array($first) ? $first : (array) $first;
+
+        return (string) ($arr['pStt_rec'] ?? $arr['stt_rec'] ?? '');
+    }
+
+    /**
+     * Lưu header phiếu xuất điều chuyển — INSERT hoặc UPDATE.
+     *
+     * `asINInsPH3` / `asINUpdPH3` **25 tham số**, `pRet` OUTPUT: `0` = thành công.
+     *
+     * @param array<string, mixed> $data
+     * @param null|string          $maCty
+     * @param string               $user
+     * @param bool                 $isUpdate
+     *
+     * @return array{ok:bool, stt_rec:string, ret:int}
+     */
+    public function saveHeader(array $data, ?string $maCty = null, string $user = 'SYSTEM', bool $isUpdate = false): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $s = static fn (string $k, string $d = ''): string => trim((string) ($data[$k] ?? $d));
+        $n = static fn (string $k, float $d = 0.0): float => (float) ($data[$k] ?? $d);
+
+        $ngayCt = $s('ngay_ct');
+
+        $payload = [
+            'pMa_cty'     => $companyCode,
+            'pStt_rec'    => $s('stt_rec'),
+            'pMa_ct'      => $s('ma_ct', 'IN3'),
+            'pMa_gd'      => $s('ma_gd', '3'),
+            'pNgay_ct'    => '' !== $ngayCt ? $ngayCt : now()->toDateString(),
+            'pNgay_lct'   => $s('ngay_lct') !== '' ? $s('ngay_lct') : ('' !== $ngayCt ? $ngayCt : now()->toDateString()),
+            'pSo_ct'      => $s('so_ct'),
+            'pso_pn'      => $s('so_pn'),
+            'pMa_kh'      => $s('ma_kh'),
+            'pTen_kh'     => $s('ten_kh'),
+            'pDia_chi'    => $s('dia_chi'),
+            'pNguoi_gd'   => $s('nguoi_gd'),
+            'pDien_giai'  => $s('dien_giai'),
+            'pMa_nx'      => $s('ma_nx'),
+            'pMa_nt'      => $s('ma_nt', 'VND'),
+            'pTy_gia'     => $n('ty_gia', 1.0) > 0 ? $n('ty_gia', 1.0) : 1.0,
+            'pT_tien_nt'  => $n('t_tien_nt'),
+            'pT_tien'     => $n('t_tien'),
+            'pT_so_luong' => $n('t_so_luong'),
+            'pPX_GDD'     => (int) ($data['px_gdd'] ?? 0),
+            'pTrang_thai' => $s('trang_thai', '0'),
+            'pPost2gl'    => false,
+            'pPost2in'    => false,
+            'pLUser'      => $user,
+        ];
+
+        $class = $isUpdate ? AsINUpdPH3::class : AsINInsPH3::class;
+        /** @var Collection $result */
+        $result = $class::call($payload);
+        $row = $result->first();
+        $ret = \is_array($row) ? ($row['pRet'] ?? 0) : ($row->pRet ?? 0);
+
+        return [
+            'ok'      => 0 === (int) $ret,
+            'stt_rec' => $s('stt_rec'),
+            'ret'     => (int) $ret,
+        ];
+    }
+
+    /**
+     * Xoá toàn bộ chi tiết của phiếu — `asINDelCt3` (pMa_cty, pStt_rec).
+     *
+     * @return array{ok:bool, stt_rec:string, ret:int}
+     */
+    public function deleteDetails(string $sttRec, ?string $maCty = null): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        /** @var Collection $result */
+        $result = AsINDelCt3::call([
+            'pMa_cty'  => $companyCode,
+            'pStt_rec' => trim($sttRec),
+        ]);
+        $row = $result->first();
+        $ret = \is_array($row) ? ($row['pRet'] ?? 0) : ($row->pRet ?? 0);
+
+        return [
+            'ok'      => 0 === (int) $ret,
+            'stt_rec' => $sttRec,
+            'ret'     => (int) $ret,
+        ];
+    }
+
+    /**
+     * Xoá cả phiếu (header) — `asINDelPH3` (pMa_cty, pStt_rec, pLUser, pRet).
+     *
+     * @return array{ok:bool, stt_rec:string, ret:int}
+     */
+    public function delete(string $sttRec, ?string $maCty = null, string $user = 'SYSTEM'): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        /** @var Collection $result */
+        $result = AsINDelPH3::call([
+            'pMa_cty'  => $companyCode,
+            'pStt_rec' => trim($sttRec),
+            'pLUser'   => $user,
+        ]);
+        $row = $result->first();
+        $ret = \is_array($row) ? ($row['pRet'] ?? 0) : ($row->pRet ?? 0);
+
+        return [
+            'ok'      => 0 === (int) $ret,
+            'stt_rec' => $sttRec,
+            'ret'     => (int) $ret,
+        ];
+    }
+
+    /**
+     * Thêm 1 dòng chi tiết — `asINInsCT3` (26 tham số), `pRet` OUTPUT.
+     *
+     * @param array<string, mixed> $row
+     * @param null|string          $maCty
+     *
+     * @return array{ok:bool, ret:int}
+     */
+    public function insertDetail(string $sttRec, int $index, array $row, ?string $maCty = null): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $s = static fn (string $k, string $d = ''): string => trim((string) ($row[$k] ?? $d));
+        $n = static fn (string $k, float $d = 0.0): float => (float) ($row[$k] ?? $d);
+
+        $soLuong = $n('so_luong');
+        $gia = $n('gia');
+
+        /** @var Collection $result */
+        $result = AsINInsCT3::call([
+            'pMa_cty'     => $companyCode,
+            'pStt_rec'    => trim($sttRec),
+            'pStt_rec0'   => sprintf('%03d', $index),
+            'pMa_khon'    => $s('ma_khon'),
+            'pMa_khox'    => $s('ma_khox'),
+            'pMa_vitri'   => $s('ma_vitri'),
+            'pMa_vitrin'  => '',
+            'pMa_vitrix'  => '',
+            'pMa_vt'      => $s('ma_vt'),
+            'pDvt'        => $s('dvt'),
+            'pSo_luong'   => $soLuong,
+            'pSo_luong_qd' => $soLuong,
+            'pGia_nt'     => $gia,
+            'pGia'        => $gia,
+            'pTien_nt'    => $soLuong * $gia,
+            'pTien'       => $soLuong * $gia,
+            'pMa_nx'      => $s('ma_nx', '3'),
+            'pTk_vt'      => $s('tk_vt'),
+            'pTk_no'      => $s('tk_no'),
+            'pMa_lo'      => $s('ma_lo'),
+            'pMa_bp'      => $s('ma_bp'),
+            'pMa_hd'      => $s('ma_hd'),
+            'pMa_phi'     => $s('ma_phi'),
+            'pMa_spct'    => $s('ma_spct'),
+            'pTen_vt'     => $s('ten_vt'),
+        ]);
+        $r = $result->first();
+        $ret = \is_array($r) ? ($r['pRet'] ?? 0) : ($r->pRet ?? 0);
+
+        return [
+            'ok'  => 0 === (int) $ret,
+            'ret' => (int) $ret,
+        ];
+    }
+
+    /**
+     * Tên cột của dòng phiếu đầu (header).
+     *
+     * @return list<string>
+     */
+    public function columns(Collection $rows): array
+    {
+        $first = $rows->first();
+
+        if (null === $first) {
+            return [];
+        }
+
+        return array_keys(\is_array($first) ? $first : get_object_vars($first));
     }
 }
