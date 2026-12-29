@@ -39,9 +39,25 @@
 
             <!-- TK có -->
             <div class="grid grid-cols-4 items-center gap-2">
-                <label class="col-span-1 text-right text-sm font-medium text-gray-700">TK có</label>
+                <label class="col-span-1 text-right text-sm font-medium text-gray-700">Tài khoản có</label>
                 <div class="col-span-3">
                     <livewire:catalog::component.input-taikhoan wire:model.live="pTk_Co" />
+                    <p class="mt-1 text-xs text-gray-500">
+                        Tài khoản có đối ứng tiền ra khỏi quỹ (mặc định {{ $pTkCo }} — Tiền Việt Nam)
+                    </p>
+                </div>
+            </div>
+
+            <!-- Mã khách hàng + Tên KH (ảnh `cavchca2-phieu-chi.webp`) -->
+            <div class="grid grid-cols-4 items-center gap-2">
+                <label class="col-span-1 text-right text-sm font-medium text-gray-700">Tên khách hàng</label>
+                <div class="col-span-3">
+                    <p class="px-1 py-1.5 text-sm text-gray-900">
+                        {{ $pKh->ten_kh ?? '' }}
+                        @if ($pKh)
+                            <span class="ml-1 font-mono text-xs text-gray-500">({{ $pKh->ma_kh }})</span>
+                        @endif
+                    </p>
                 </div>
             </div>
 
@@ -83,7 +99,7 @@
                     <tr>
                         <th scope="col"
                             class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                            TK Nợ
+                            TK
                         </th>
                         <th scope="col"
                             class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
@@ -96,6 +112,26 @@
                         <th scope="col"
                             class="whitespace-nowrap px-3 py-2 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
                             Số tiền
+                        </th>
+                        <th scope="col"
+                            class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Mã KH
+                        </th>
+                        <th scope="col"
+                            class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                            B. phận
+                        </th>
+                        <th scope="col"
+                            class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                            Phí
+                        </th>
+                        <th scope="col"
+                            class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                            H. đồng
+                        </th>
+                        <th scope="col"
+                            class="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                            SPCT
                         </th>
                         <th scope="col"
                             class="w-10 px-3 py-2 text-center text-xs font-medium uppercase tracking-wider text-gray-500">
@@ -128,6 +164,21 @@
                                     wire:model.lazy="pCts.{{ $index }}.ps_no"
                                     wire:keydown.enter="handleEnter({{ $index }})" placeholder="0">
                             </td>
+                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-gray-700">
+                                {{ $row['ma_kh'] ?? '' }}
+                            </td>
+                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-gray-700">
+                                {{ $row['ma_bp'] ?? '' }}
+                            </td>
+                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-gray-700">
+                                {{ $row['ma_phi'] ?? '' }}
+                            </td>
+                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-gray-700">
+                                {{ $row['ma_hd'] ?? '' }}
+                            </td>
+                            <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-gray-700">
+                                {{ $row['ma_spct'] ?? '' }}
+                            </td>
                             <td class="whitespace-nowrap px-3 py-2 text-center">
                                 <button wire:click="removeRow({{ $index }})"
                                     class="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700"
@@ -151,7 +202,7 @@
                         <td class="whitespace-nowrap px-3 py-3 text-right text-sm font-bold text-gray-900">
                             {{ number_format($pTong_Ps_No, 0, ',', '.') }}
                         </td>
-                        <td></td>
+                        <td colspan="5"></td>
                     </tr>
                 </tfoot>
             </table>

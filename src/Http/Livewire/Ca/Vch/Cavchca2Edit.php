@@ -830,6 +830,13 @@ class Cavchca2Edit extends Component
         // diepxuan/laravel-catalog/resources/views/ca/vch/baono/phieubaono.blade.php
         return view('catalog::ca.vch.cavchca2-edit', [
             'arDmKhs' => ArDmKh::query()->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())->orderBy('ma_kh')->get(),
+            // Task 609 — ảnh `cavchca2-phieu-chi.webp` header "Mã khách hàng CCVINA
+            // Vina" + "Tài khoản có 1111" và lưới DLL frmCaVchCA2 (dòng 1312-1328):
+            // TK, Tên tài khoản, Ps nợ, Ps nợ VNĐ, Mã KH, Tên khách, Dư, Diễn giải,
+            // Hạn HƯ, B.phận, Phí, H.đồng, Khế ước, SPCT (`sn_hn` + `ma_ku`
+            // `Visible = false`).
+            'pKh'   => $this->pKh,
+            'pTkCo' => self::DEFAULT_TK_CO,
         ]);
     }
 
