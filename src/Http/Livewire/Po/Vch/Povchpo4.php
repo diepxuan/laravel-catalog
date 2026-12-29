@@ -231,13 +231,24 @@ class Povchpo4 extends Component
                     'pStt_rec' => $sttRec,
                     'pStruct' => '0',
                 ]))->map(static fn ($r) => (object) [
+                    // Task 601 — ảnh `po4-phieu-chi-phi-mua-hang.webp` lưới chi tiết
+                    // 14 cột: Mã hàng, Tên hàng, Đvt, Kho, Số lượng, Mã NT,
+                    // Thành tiền, Chi phí VND, Lô, Hợp đồng, Bộ phận, Phí, SPCT, Số PN.
                     'stt_rec0' => $r->stt_rec0 ?? '',
                     'ma_vt' => $r->ma_vt ?? '',
                     'ten_vt' => $r->ten_vt ?? '',
                     'dvt' => $r->dvt ?? '',
+                    'ma_kho' => $r->ma_kho ?? '',
                     'so_luong' => $r->so_luong ?? 0,
+                    'ma_nt' => $r->ma_nt ?? '',
                     'tien0' => $r->tien0 ?? 0,
                     'cp' => $r->cp ?? 0,
+                    'ma_lo' => $r->ma_lo ?? '',
+                    'ma_hd' => $r->ma_hd ?? '',
+                    'ma_bp' => $r->ma_bp ?? '',
+                    'ma_phi' => $r->ma_phi ?? '',
+                    'ma_spct' => $r->ma_spct ?? '',
+                    'so_pn' => $r->so_pn ?? '',
                 ]);
             } catch (\Throwable $e) {
                 report($e);
