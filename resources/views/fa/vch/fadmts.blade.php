@@ -14,6 +14,8 @@
                 class="mt-1 w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-sm shadow-sm" />
         </div>
         <span class="ml-auto text-xs text-gray-500">{{ $total }} kết quả</span>
+        <a href="{{ simbaroute('fa.vch.fadmts.create') }}"
+            class="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700">Mới</a>
     </div>
 
     @if ($errorMessage)
@@ -34,6 +36,7 @@
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Ngày SD</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Bộ phận SD</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">TK TS</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500"></th>
                 </tr>
             </thead>
             <tbody>
@@ -49,9 +52,17 @@
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->ngay_dvsd }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $item->ma_bpsd }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $item->tk_ts }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right">
+                            <div class="inline-flex gap-1">
+                                <a href="{{ simbaroute('fa.vch.fadmts.edit', ['id' => $item->ma_ts]) }}"
+                                    class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Sửa</a>
+                                <a href="{{ simbaroute('fa.vch.fadmts.edit', ['id' => $item->ma_ts]) }}"
+                                    class="rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50">Xoá</a>
+                            </div>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="10" class="px-3 py-8 text-center text-gray-500">Không có tài sản cố định nào.</td></tr>
+                    <tr><td colspan="11" class="px-3 py-8 text-center text-gray-500">Không có tài sản cố định nào.</td></tr>
                 @endforelse
             </tbody>
         </table>
