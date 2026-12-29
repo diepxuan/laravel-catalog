@@ -807,6 +807,12 @@ class Cavchca1Edit extends Component
         // diepxuan/laravel-catalog/resources/views/ca/vch/baono/phieubaono.blade.php
         return view('catalog::ca.vch.cavchca1-edit', [
             'arDmKhs' => ArDmKh::query()->where('ma_cty', \Diepxuan\Catalog\Support\CompanyCode::current())->orderBy('ma_kh')->get(),
+            // Task 608 — ảnh `cavchca1-phieu-thu.webp` header "Mã khách hàng ...
+            // Hải Thới" + "Tài khoản nợ 1111" và lưới "Tk có / Tên tài khoản có /
+            // Ps có VND / Mã KH / Tên khách / Dư / Diễn giải / B.phận / Phí /
+            // H.đồng / SPCT".
+            'pKh'     => $this->pKh,
+            'pTkCo'   => self::DEFAULT_TK_NO_HEADER,
         ]);
     }
 

@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Queries\Ca\Vch;
 
+use Diepxuan\Catalog\Models\Simba\CaCt1;
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
 use Diepxuan\Simba\StoredProcedures\AsGLRptNKC03;
 use Illuminate\Support\Collection;
@@ -80,5 +81,24 @@ final class Cavchca1Query
         }
 
         return array_keys(\is_array($first) ? $first : get_object_vars($first));
+    }
+
+    /**
+     * Chi tiết phiếu thu (CACT1) theo `stt_rec` — task 608.
+     *
+     * Web `Ca\Vch\Cavchca1Edit` đọc `CaCt1::where('stt_rec', ...)`; API đối xứng.
+     *
+     * @return Collection<int, \Diepxuan\Catalog\Models\Simba\CaCt1>
+     */
+    public function details(string $sttRec, ?string $maCty = null): Collection
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        return CaCt1::query()
+            ->where('ma_cty', $companyCode)
+            ->where('stt_rec', trim($sttRec))
+            ->orderBy('stt_rec0')
+            ->get();
     }
 }
