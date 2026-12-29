@@ -25,15 +25,15 @@ use Diepxuan\Simba\StoredProcedures\AsINRptCTVT01;
  */
 class Inrptctvt01 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
-    public ?string $pNgay2 = null;
-    public ?string $pMa_vt = '';
-    public ?string $pMa_kho = '';
-    public ?string $pMa_vitri = '';
-    public ?string $pMau_bc = '02';
-    public ?string $pDVT = '';
-    public ?string $pTK_vt = '';
-    public ?string $pMa_nt = 'VND';
+    public string $pNgay1 = '';
+    public string $pNgay2 = '';
+    public string $pMa_vt = '';
+    public string $pMa_kho = '';
+    public string $pMa_vitri = '';
+    public string $pMau_bc = '02';
+    public string $pDVT = '0';
+    public string $pTK_vt = '';
+    public string $pMa_nt = 'VND';
 
     protected function spClass(): string
     {
@@ -43,6 +43,12 @@ class Inrptctvt01 extends AbstractReport
     /**
      * @return array<string,mixed>
      */
+    /** Mẫu báo cáo — form gốc `MyReportInfo.ma_mau`. */
+    public string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'SỔ CHI TIẾT VẬT TƯ';
+
     public function procedurePayload(): array
     {
         return [
