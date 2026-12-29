@@ -233,8 +233,21 @@ class GlCt extends SimbaModel
 
     protected function ngayLct(): Attribute
     {
+        // Task 613 — dòng "Dư đầu" của asCARptTMNH01 trả Ngay_lct = 1900-01-01;
+        // phải hiển thị ' / / ' giống ngayCt, không để lọt '01/01/1900'.
         return Attribute::get(
-            static fn ($value, array $attributes) => $value ? Carbon::parse($value)->format('d/m/Y') : null
+            static function ($value, array $attributes) {
+                $raw = $attributes['ngay_lct'] ?? $attributes['Ngay_lct'] ?? $value ?? null;
+                if (!$raw) {
+                    return null;
+                }
+                $date = Carbon::parse($raw);
+                if ($date->isSameDay(Carbon::create(1_900, 1, 1))) {
+                    return ' / / ';
+                }
+
+                return $date->format('d/m/Y');
+            }
         );
     }
 }

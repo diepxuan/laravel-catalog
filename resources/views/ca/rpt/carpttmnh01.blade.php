@@ -33,14 +33,14 @@
         <table class="mt-3 w-full border border-gray-200 text-xs">
             <thead>
                 <tr>
-                    <th></th>
-                    <th class="border border-gray-200 px-1 text-left">Ngày chứng từ</th>
-                    <th class="border border-gray-200 px-1 text-left">Số chứng từ</th>
+                    <th class="border border-gray-200 px-1 text-right">#</th>
+                    <th class="border border-gray-200 px-1 text-left">Ngày ghi sổ</th>
+                    <th class="border border-gray-200 px-1 text-left">Ngày lập CT</th>
+                    <th class="border border-gray-200 px-1 text-left">Số CT</th>
                     <th class="border border-gray-200 px-1 text-left">Diễn giải</th>
-                    <th class="border border-gray-200 px-1 text-left">Khách hàng</th>
-                    <th class="border border-gray-200 px-1 text-left">Thu</th>
-                    <th class="border border-gray-200 px-1 text-left">Chi</th>
-                    <th class="border border-gray-200 px-1 text-left">Tồn</th>
+                    <th class="border border-gray-200 px-1 text-right">Thu</th>
+                    <th class="border border-gray-200 px-1 text-right">Chi</th>
+                    <th class="border border-gray-200 px-1 text-right">Tồn</th>
                     <th class="border border-gray-200 px-1 text-left">Mã CT</th>
                 </tr>
             </thead>
@@ -51,13 +51,13 @@
                         'hover:bg-sky-100',
                         'text-blue-700 hover:bg-sky-100 border border-gray-200' => $glCt->bold,
                     ])>
-                        <td class="border border-gray-300 px-1">{{ $loop->iteration }}</td>
-                        <td class="border border-gray-200 px-1">{{ $glCt->ngay_ct }}</td>
-                        <td class="border border-gray-200 px-1">{{ $glCt->so_ct }}</td>
+                        <td class="border border-gray-300 px-1 text-right">{{ $loop->iteration }}</td>
+                        <td class="border border-gray-200 px-1 whitespace-nowrap">{{ $glCt->ngay_ct }}</td>
+                        <td class="border border-gray-200 px-1 whitespace-nowrap">{{ $glCt->ngay_lct }}</td>
+                        <td class="border border-gray-200 px-1 whitespace-nowrap">{{ $glCt->so_ct }}</td>
                         <td class="border border-gray-200 px-1">
-                            <pre>{{ $glCt->dien_giai }}</pre>
+                            <pre class="whitespace-pre-wrap">{{ $glCt->dien_giai }}</pre>
                         </td>
-                        <td class="border border-gray-200 px-1">{{ $glCt->ten_kh }}</td>
                         <td class="border border-gray-200 px-1 text-right">@currency($glCt->ps_no)</td>
                         <td class="border border-gray-200 px-1 text-right">@currency($glCt->ps_co)</td>
                         <td class="border border-gray-200 px-1 text-right">@currency($glCt->so_du)</td>
