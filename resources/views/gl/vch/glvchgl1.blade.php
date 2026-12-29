@@ -77,10 +77,12 @@
                 <tr>
                     <th class="px-3 py-2 text-left font-medium text-gray-500">#</th>
                     <th class="px-3 py-2 text-left font-medium text-gray-500">TK</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">TK công nợ</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã KH</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên khách</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Ps nợ VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Ps có VND</th>
                     <th class="px-3 py-2 text-left font-medium text-gray-500">Diễn giải</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">PS nợ</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">PS có</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">ĐK</th>
                 </tr>
             </thead>
             <tbody>
@@ -88,13 +90,15 @@
                     <tr class="hover:bg-sky-50">
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-500">{{ $loop->iteration }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->tk }}</td>
-                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->tk_cn }}</td>
-                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->dien_giai }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_kh }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->ten_kh }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->ps_no, 2) }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->ps_co, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->dien_giai }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->nh_dk }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
+                    <tr><td colspan="8" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
                 @endforelse
             </tbody>
         </table>

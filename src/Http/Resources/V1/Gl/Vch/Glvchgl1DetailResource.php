@@ -36,6 +36,10 @@ final class Glvchgl1DetailResource extends JsonResource
             'ps_no'     => $this->num('ps_no'),
             'ps_co'     => $this->num('ps_co'),
             'ma_nt'     => $this->str('ma_nt'),
+            // Task 604 — lưới chi tiết 8 cột theo ảnh SimbaERP.
+            'ma_kh'     => $this->str('ma_kh'),
+            'ten_kh'    => $this->str('ten_kh'),
+            'nh_dk'     => $this->str('nh_dk'),
         ];
     }
 

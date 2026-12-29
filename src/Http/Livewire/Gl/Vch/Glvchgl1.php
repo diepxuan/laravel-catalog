@@ -196,6 +196,8 @@ class Glvchgl1 extends Component
                     'pStt_rec' => $sttRec,
                     'pStruct' => '0',
                 ]))->map(static fn ($r) => (object) [
+                    // Task 604 — ảnh `glvchgl1-phieu-ke-toan.webp` lưới chi tiết 7 cột:
+                    // TK, Mã KH, Tên khách, Ps nợ VND, Ps có VND, Diễn giải, ĐK.
                     'stt_rec0' => $r->stt_rec0 ?? '',
                     'tk' => $r->tk ?? '',
                     'tk_cn' => $r->tk_cn ?? '',
@@ -203,6 +205,9 @@ class Glvchgl1 extends Component
                     'ps_no' => $r->ps_no ?? 0,
                     'ps_co' => $r->ps_co ?? 0,
                     'ma_nt' => $r->ma_nt ?? '',
+                    'ma_kh' => $r->ma_kh ?? '',
+                    'ten_kh' => $r->ten_kh ?? '',
+                    'nh_dk' => $r->nh_dk ?? '',
                 ]);
             } catch (\Throwable $e) {
                 report($e);
