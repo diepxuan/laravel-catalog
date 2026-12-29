@@ -223,9 +223,20 @@ class Sovchso4 extends Component
                     'ma_vt' => $r->ma_vt ?? '',
                     'ten_vt' => $r->ten_vt ?? '',
                     'dvt' => $r->dvt ?? '',
+                    'ma_kho' => $r->ma_kho ?? '',
+                    'ten_kho' => $r->ten_kho ?? '',
+                    'ton_kho' => $r->ton_kho ?? 0,
                     'so_luong' => $r->so_luong ?? 0,
-                    'gia' => $r->gia ?? 0,
-                    'tien' => $r->tien ?? 0,
+                    'gia' => $r->gia2 ?? $r->gia ?? 0,
+                    'tien' => $r->tien2 ?? $r->tien ?? 0,
+                    'tl_ck' => $r->tl_ck ?? 0,
+                    'tien_ck' => $r->tien_ck ?? 0,
+                    'ts_gtgt' => $r->ts_gtgt ?? 0,
+                    'thue_gtgt' => $r->thue_gtgt ?? 0,
+                    'tk_gv' => $r->tk_gv ?? '',
+                    'ten_tk_gv' => $r->ten_tk_gv ?? '',
+                    'ma_nvkd' => $r->ma_nvkd ?? '',
+                    'ten_nvkd' => $r->ten_nvkd ?? '',
                 ]);
             } catch (\Throwable $e) {
                 report($e);

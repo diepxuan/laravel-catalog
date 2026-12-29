@@ -169,12 +169,20 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-3 py-2 text-left font-medium text-gray-500">#</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã VT</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên vật tư</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">ĐVT</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã hàng</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên hàng</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Đvt</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Kho</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Tồn</th>
                     <th class="px-3 py-2 text-right font-medium text-gray-500">Số lượng</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">Đơn giá</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">Thành tiền</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Giá VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Tiền bán VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">%CK</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">C.Khấu VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">%VAT</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">VAT VND</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">TK giá vốn</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">NVKD</th>
                 </tr>
             </thead>
             <tbody>
@@ -184,12 +192,20 @@
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_vt }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $ct->ten_vt }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->dvt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->ma_kho }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->ton_kho }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->so_luong }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->gia, 2) }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->tien, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->tl_ck }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->tien_ck, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->ts_gtgt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->thue_gtgt, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->tk_gv }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_nvkd }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
+                    <tr><td colspan="15" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
                 @endforelse
             </tbody>
         </table>
