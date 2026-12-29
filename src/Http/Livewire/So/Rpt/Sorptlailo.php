@@ -21,16 +21,26 @@ use Illuminate\Contracts\View\View;
  */
 class Sorptlailo extends AbstractReport
 {
-    public ?string $pNgay1 = null;
-    public ?string $pNgay2 = null;
+    public string $pNgay1 = '';
+    public string $pNgay2 = '';
     public string $pMa_hd = '';
     public string $pMa_kh = '';
-    public string $pTk_DT = '';
+    /** DS TK doanh thu — mặc định `511` (ảnh + SP `@pTk_DT='511'`). */
+    public string $pTk_DT = '511';
     public string $pTkDu_DT = '';
-    public string $pPsNc_DT = '';
-    public string $pTk_CP = '';
+    /** Phát sinh DT — mặc định `1` (Có) theo ảnh `rbDS_Co.Checked = true`. */
+    public string $pPsNc_DT = '1';
+    /** DS TK chi phí — mặc định `632` (ảnh + SP `@pTk_CP='632'`). */
+    public string $pTk_CP = '632';
     public string $pTkDu_CP = '';
-    public string $pPsNc_CP = '';
+    /** Phát sinh CP — mặc định `0` (Nợ) theo ảnh `rbCP_No.Checked = true`. */
+    public string $pPsNc_CP = '0';
+
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'BÁO CÁO LÃI LỖ THEO HỢP ĐỒNG';
 
     protected function spClass(): string
     {
@@ -55,6 +65,24 @@ class Sorptlailo extends AbstractReport
             'pTkDu_CP' => $this->pTkDu_CP,
             'pPsNc_CP' => (int) $this->pPsNc_CP,
         ];
+    }
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
     }
 
     public function render(): View
