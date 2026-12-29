@@ -23,6 +23,9 @@ class Carpttmnh06 extends AbstractReport
 
     public string $pMa_Nt = 'VND';
 
+    /** Radio chọn loại tiền: 'VND' hoặc 'NT' — điều khiển ô Mã ngoại tệ (theo ảnh filter Simba). */
+    public string $pLoaiNt = 'VND';
+
     protected function spClass(): string
     {
         return AsCARptTMNH06::class;
@@ -41,6 +44,17 @@ class Carpttmnh06 extends AbstractReport
             'pMa_Ku' => trim($this->pMa_Ku),
             'pMa_Nt' => trim($this->pMa_Nt),
         ];
+    }
+
+    public function updatedPLoaiNt(string $value): void
+    {
+        // Chọn VND -> khoá ô mã ngoại tệ và đặt 'VND'.
+        // Chọn Ngoại tệ -> mở ô để nhập mã (giữ nguyên nếu đã nhập).
+        if ('VND' === $value) {
+            $this->pMa_Nt = 'VND';
+        } elseif ('VND' === $this->pMa_Nt) {
+            $this->pMa_Nt = '';
+        }
     }
 
     public function render(): View

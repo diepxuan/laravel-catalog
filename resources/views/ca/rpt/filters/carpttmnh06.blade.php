@@ -27,7 +27,17 @@
 </div>
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Mã ngoại tệ</label>
-    <div class="col-span-2">
-        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Nt" />
+    <div class="col-span-2 flex flex-wrap items-center gap-4">
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100 disabled:text-gray-400" wire:model="pMa_Nt" :disabled="$wire.pLoaiNt === 'VND'" />
+        <span class="flex items-center gap-3 text-sm text-gray-700">
+            <label class="inline-flex items-center gap-1">
+                <input type="radio" wire:model.live="pLoaiNt" value="VND" class="text-blue-600" />
+                VND
+            </label>
+            <label class="inline-flex items-center gap-1">
+                <input type="radio" wire:model.live="pLoaiNt" value="NT" class="text-blue-600" />
+                Ngoại tệ
+            </label>
+        </span>
     </div>
 </div>
