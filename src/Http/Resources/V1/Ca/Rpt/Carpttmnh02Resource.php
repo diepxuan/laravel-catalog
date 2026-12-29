@@ -22,9 +22,29 @@ final class Carpttmnh02Resource extends JsonResource
         $row = $this->resource;
 
         if (\is_array($row)) {
-            return $row;
+            $data = $row;
+        } else {
+            $data = get_object_vars($row);
         }
 
-        return get_object_vars($row);
+        // Task 614 — dong "Du dau" cua asCARptTMNH02 tra Ngay_ct/ngay_lct =
+        // 1900-01-01; web hien ' / / ' (SimbaNumberFormat::formatDate). API
+        // bo sung ngay_ct_dmy/ngay_lct_dmy doi xung.
+        foreach (['Ngay_ct' => 'ngay_ct_dmy', 'ngay_lct' => 'ngay_lct_dmy'] as $src => $dst) {
+            $raw = $data[$src] ?? null;
+            if (null === $raw || '' === (string) $raw) {
+                continue;
+            }
+            try {
+                $date = \Illuminate\Support\Carbon::parse((string) $raw);
+                $data[$dst] = $date->isSameDay(\Illuminate\Support\Carbon::create(1900, 1, 1))
+                    ? ' / / '
+                    : $date->format('d/m/Y');
+            } catch (\Throwable) {
+                $data[$dst] = null;
+            }
+        }
+
+        return $data;
     }
 }

@@ -174,6 +174,13 @@ class SimbaNumberFormat
             return (string) $value;
         }
 
+        // Task 614 — các SP report SimbaERP trả ngày 1900-01-01 cho dòng "Dư đầu"
+        // (xem asCARptTMNH01/02: Ngay_ct=Ngay_lct=1900-01-01, Dien_giai=#..._DDK).
+        // SimbaERP hiển thị '/ /' cho ô ngày sentinel này; không để lọt 01/01/1900.
+        if ('1900-01-01' === $date->format('Y-m-d')) {
+            return ' / / ';
+        }
+
         // .NET -> PHP date format
         $php = strtr($pattern, [
             'dd' => 'd',
