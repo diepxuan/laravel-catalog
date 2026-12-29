@@ -222,13 +222,22 @@ class Invchin3 extends Component
                     'pMa_cty' => $maCty,
                     'pStt_rec' => $sttRec,
                 ]))->map(static fn ($r) => (object) [
+                    // Task 605 — ảnh `in3-phieu-xuat-dieu-chuyen-kho.webp` lưới chi tiết
+                    // 10 cột: Mã hàng, Tên hàng, Đvt, Kho xuất, Kho nhập, Số lượng,
+                    // Giá VND, Thành tiền VND, Tk nợ, Tk có.
                     'stt_rec0' => $r->stt_rec0 ?? '',
                     'ma_vt' => $r->ma_vt ?? '',
                     'ten_vt' => $r->ten_vt ?? '',
                     'dvt' => $r->dvt ?? '',
+                    'ma_khox' => $r->ma_khox ?? '',
+                    'ten_khox' => $r->ten_khox ?? '',
+                    'ma_khon' => $r->ma_khon ?? '',
+                    'ten_khon' => $r->ten_khon ?? '',
                     'so_luong' => $r->so_luong ?? 0,
                     'gia' => $r->gia ?? 0,
                     'tien' => $r->tien ?? 0,
+                    'tk_no' => $r->tk_no ?? '',
+                    'tk_vt' => $r->tk_vt ?? '',
                 ])->slice(0, 300)->values();
             } catch (\Throwable $e) {
                 report($e);

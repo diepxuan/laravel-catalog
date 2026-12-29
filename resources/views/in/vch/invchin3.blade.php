@@ -81,12 +81,16 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-3 py-2 text-left font-medium text-gray-500">#</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã VT</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên vật tư</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">ĐVT</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã hàng</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên hàng</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Đvt</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Kho xuất</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Kho nhập</th>
                     <th class="px-3 py-2 text-right font-medium text-gray-500">Số lượng</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">Đơn giá</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">Thành tiền</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Giá VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Thành tiền VND</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tk nợ</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tk có</th>
                 </tr>
             </thead>
             <tbody>
@@ -96,12 +100,16 @@
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_vt }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $ct->ten_vt }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->dvt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_khox }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_khon }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->so_luong }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->gia, 2) }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->tien, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->tk_no }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->tk_vt }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
+                    <tr><td colspan="11" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
                 @endforelse
             </tbody>
         </table>

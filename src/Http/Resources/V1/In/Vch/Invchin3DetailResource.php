@@ -30,9 +30,16 @@ final class Invchin3DetailResource extends JsonResource
             'ma_vt'     => $this->str('ma_vt'),
             'ten_vt'    => $this->str('ten_vt'),
             'dvt'       => $this->str('dvt'),
+            // Task 605 — lưới chi tiết 11 cột theo ảnh SimbaERP.
+            'ma_khox'   => $this->str('ma_khox'),
+            'ten_khox'  => $this->str('ten_khox'),
+            'ma_khon'   => $this->str('ma_khon'),
+            'ten_khon'  => $this->str('ten_khon'),
             'so_luong'  => $this->num('so_luong'),
             'gia'       => $this->num('gia'),
             'tien'      => $this->num('tien'),
+            'tk_no'     => $this->str('tk_no'),
+            'tk_vt'     => $this->str('tk_vt'),
         ];
     }
 
