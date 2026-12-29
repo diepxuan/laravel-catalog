@@ -21,6 +21,15 @@ class Glrptbct04 extends AbstractReport
 
     public string $pMau = '01';
 
+    /** Tiêu đề báo cáo (txtTieu_De). */
+    public string $pTieu_de = 'TỜ KHAI THUẾ THU NHẬP DOANH NGHIỆP TẠM TÍNH';
+
+    protected function initialiseFilters(): void
+    {
+        $this->pNgay1 ??= now()->startOfMonth()->toDateString();
+        $this->pNgay2 ??= now()->endOfMonth()->toDateString();
+    }
+
     protected function spClass(): string
     {
         return AsGLRptBCT04::class;
@@ -37,6 +46,18 @@ class Glrptbct04 extends AbstractReport
             'pNgay2' => $this->pNgay2,
             'pMau' => trim($this->pMau),
         ];
+    }
+
+    /**
+     * Gioi han 300 dong (nhat quan cac report khac).
+     */
+    public function submit(): void
+    {
+        parent::submit();
+
+        if (count($this->rows) > 300) {
+            $this->rows = array_slice($this->rows, 0, 300);
+        }
     }
 
     public function render(): View
