@@ -1,4 +1,18 @@
 <div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mẫu báo cáo</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMau" />
+    </div>
+</div>
+
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Tiêu đề</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[560px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTieu_de" />
+    </div>
+</div>
+
+<div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Kỳ báo cáo</label>
     <div class="col-span-2">
         @livewire('catalog::component.timer', key('aprptbk01-timer'))
@@ -10,7 +24,7 @@
 <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Chứng từ</h4>
 
 <div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">Số hóa đơn</label>
+    <label class="text-right text-sm text-gray-700">Chứng từ số</label>
     <div class="col-span-2 flex items-center gap-2">
         <input type="text" class="w-full max-w-[180px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSoct1" />
         <span class="text-sm text-gray-500">-</span>

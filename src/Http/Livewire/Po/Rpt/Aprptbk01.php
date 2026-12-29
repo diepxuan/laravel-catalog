@@ -37,6 +37,18 @@ class Aprptbk01 extends AbstractReport
     public ?string $pMa_plkh2 = '';
     public ?string $pMa_plkh3 = '';
 
+    /** Mẫu báo cáo (cboMau_bc). */
+    public string $pMau = '01';
+
+    /** Tiêu đề báo cáo (txtTieu_De). */
+    public string $pTieu_de = 'BẢNG KÊ HOÁ ĐƠN PHẢI TRẢ';
+
+    protected function initialiseFilters(): void
+    {
+        $this->pNgay1 ??= now()->startOfMonth()->toDateString();
+        $this->pNgay2 ??= now()->endOfMonth()->toDateString();
+    }
+
     protected function spClass(): string
     {
         return AsAPRptBK01::class;
