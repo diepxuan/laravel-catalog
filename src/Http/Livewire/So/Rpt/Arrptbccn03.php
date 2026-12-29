@@ -23,14 +23,51 @@ use Diepxuan\Simba\StoredProcedures\AsARRptBCCN03;
  */
 class Arrptbccn03 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
-    public ?string $pNgay2 = null;
-    public ?string $Tk = '';
-    public ?string $ma_kh = '';
-    public ?string $ma_plkh1 = '';
-    public ?string $ma_plkh2 = '';
-    public ?string $ma_plkh3 = '';
-    public ?string $ma_nt = 'VND';
+    public string $pNgay1 = '';
+    public string $pNgay2 = '';
+    /** Tai khoan cong no — anh SimbaERP: 131. */
+    public string $Tk = '131';
+    public string $ma_kh = '';
+    public string $ma_plkh1 = '';
+    public string $ma_plkh2 = '';
+    public string $ma_plkh3 = '';
+    public string $ma_nt = 'VND';
+
+    /** Radio chon loai tien: 'VND' hoac 'NT' (anh: (•) VND). */
+    public string $pLoaiNt = 'VND';
+
+    /** Mau bao cao (sysReportInfo.ma_mau): 01 tong hop, 02 du dau, 03 du cuoi. */
+    public ?string $pMau = '01';
+
+    /** Tieu de bao cao — theo anh SimbaERP. */
+    public string $pTieu_de = 'TỔNG HỢP SỐ DƯ CÔNG NỢ MỘT TÀI KHOẢN';
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
+    }
+
+    public function updatedPLoaiNt(string $value): void
+    {
+        if ('VND' === $value) {
+            $this->ma_nt = 'VND';
+        } elseif ('VND' === $this->ma_nt) {
+            $this->ma_nt = '';
+        }
+    }
 
     protected function spClass(): string
     {
