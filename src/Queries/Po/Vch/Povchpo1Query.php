@@ -64,6 +64,66 @@ final class Povchpo1Query
             });
         }
 
+        // Task 593 — Tìm kiếm nâng cao (frmPOVchPO1Find + frmVoucherFind) 13 tiêu chí.
+        $f = static fn (string $k): string => trim((string) ($q[$k] ?? ''));
+
+        if ('' !== $f('ngay_ct1')) {
+            $query->where('ngay_ct', '>=', $f('ngay_ct1'));
+        }
+        if ('' !== $f('ngay_ct2')) {
+            $query->where('ngay_ct', '<=', $f('ngay_ct2').' 23:59:59');
+        }
+
+        if ('' !== $f('so_ct1') && '' !== $f('so_ct2')) {
+            $query->whereBetween('so_ct', [$f('so_ct1'), $f('so_ct2')]);
+        } elseif ('' !== $f('so_ct1')) {
+            $query->where('so_ct', '>=', $f('so_ct1'));
+        } elseif ('' !== $f('so_ct2')) {
+            $query->where('so_ct', '<=', $f('so_ct2'));
+        }
+
+        if ('' !== $f('so_tien1') && '' !== $f('so_tien2')) {
+            $query->whereBetween('t_tt_nt', [(float) $f('so_tien1'), (float) $f('so_tien2')]);
+        } elseif ('' !== $f('so_tien1')) {
+            $query->where('t_tt_nt', '>=', (float) $f('so_tien1'));
+        } elseif ('' !== $f('so_tien2')) {
+            $query->where('t_tt_nt', '<=', (float) $f('so_tien2'));
+        }
+
+        if ('' !== $f('ma_kh')) {
+            $query->where('ma_kh', 'like', $f('ma_kh').'%');
+        }
+        if ('' !== $f('nguoi_gd')) {
+            $query->where('nguoi_gd', 'like', '%'.$f('nguoi_gd').'%');
+        }
+        if ('' !== $f('dien_giai')) {
+            $query->where('dien_giai', 'like', '%'.$f('dien_giai').'%');
+        }
+
+        // 7 tiêu chí "Thông tin chi tiết" — lọc trên POCT1 qua exists (giống web).
+        foreach ([
+            'ma_kho'  => 'ma_kho',
+            'ma_vt'   => 'ma_vt',
+            'ma_hd'   => 'ma_hd',
+            'ma_bp'   => 'ma_bp',
+            'ma_phi'  => 'ma_phi',
+            'ma_spct' => 'ma_spct',
+            'so_pdn'  => 'so_pdn',
+        ] as $key => $col) {
+            $val = $f($key);
+            if ('' === $val) {
+                continue;
+            }
+            $query->whereExists(static function ($sub) use ($col, $val, $companyCode): void {
+                $sub->selectRaw('1')
+                    ->from('POCT1 as ct')
+                    ->whereColumn('ct.ma_cty', 'POPH1.ma_cty')
+                    ->whereColumn('ct.stt_rec', 'POPH1.stt_rec')
+                    ->where('ct.ma_cty', $companyCode)
+                    ->where('ct.'.$col, 'like', $val.'%');
+            });
+        }
+
         return collect($query->orderByDesc('ngay_ct')->get());
     }
 
