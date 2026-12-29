@@ -232,12 +232,21 @@ class Povchpo3 extends Component
             'ma_vt' => (string) ($row['ma_vt'] ?? ''),
             'ten_vt' => (string) ($row['ten_vt'] ?? ''),
             'dvt' => (string) ($row['dvt'] ?? ''),
+            // Task 603 — ảnh `po3-hoa-don-mua-hang-trong-nuoc.webp` lưới chi tiết
+            // 11 cột: Mã hàng, Tên hàng, Đvt, Kho, Tồn, Số lượng, Đơn giá VND,
+            // Thành tiền VND, Chi phí VND, %VAT, VAT VND.
             'ma_kho' => (string) ($row['ma_kho'] ?? ''),
+            'ton_kho' => (float) ($row['ton_kho'] ?? 0),
             'so_luong' => (float) ($row['so_luong'] ?? 0),
             'gia_nt0' => (float) ($row['gia_nt0'] ?? 0),
             'tien_nt0' => (float) ($row['tien_nt0'] ?? 0),
             'thue_gtgt_nt' => (float) ($row['thue_gtgt_nt'] ?? 0),
             'tt_nt' => (float) ($row['tt_nt'] ?? 0),
+            'gia0' => (float) ($row['gia0'] ?? 0),
+            'tien0' => (float) ($row['tien0'] ?? 0),
+            'cp' => (float) ($row['cp'] ?? 0),
+            'ts_gtgt' => (float) ($row['ts_gtgt'] ?? 0),
+            'thue_gtgt' => (float) ($row['thue_gtgt'] ?? 0),
         ];
     }
 }

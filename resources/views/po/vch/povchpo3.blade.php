@@ -146,15 +146,17 @@
                                             <thead class="sticky top-0 z-10 bg-gray-50 text-gray-500">
                                                 <tr>
                                                     <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">#</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">Mã VT</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">Tên VT</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">DVT</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">Mã hàng</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">Tên hàng</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">Đvt</th>
                                                     <th class="border-b border-gray-200 px-2 py-2 text-left font-medium">Kho</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Tồn</th>
                                                     <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Số lượng</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Giá NT</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Thành tiền NT</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Thuế NT</th>
-                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Tổng NT</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Đơn giá VND</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Thành tiền VND</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Chi phí VND</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">%VAT</th>
+                                                    <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">VAT VND</th>
                                                 </tr>
                                             </thead>
                                             <tbody class="divide-y divide-gray-100">
@@ -165,11 +167,13 @@
                                                         <td class="px-2 py-2 text-gray-700">{{ $detail['ten_vt'] ?? '' }}</td>
                                                         <td class="whitespace-nowrap px-2 py-2 text-gray-700">{{ $detail['dvt'] ?? '' }}</td>
                                                         <td class="whitespace-nowrap px-2 py-2 text-gray-700">{{ $detail['ma_kho'] ?? '' }}</td>
+                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ $detail['ton_kho'] ?? 0 }}</td>
                                                         <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['so_luong'] ?? 0), 2, ',', '.') }}</td>
-                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['gia_nt0'] ?? 0), 2, ',', '.') }}</td>
-                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['tien_nt0'] ?? 0), 2, ',', '.') }}</td>
-                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['thue_gtgt_nt'] ?? 0), 2, ',', '.') }}</td>
-                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['tt_nt'] ?? 0), 2, ',', '.') }}</td>
+                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['gia0'] ?? 0), 2, ',', '.') }}</td>
+                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['tien0'] ?? 0), 2, ',', '.') }}</td>
+                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['cp'] ?? 0), 2, ',', '.') }}</td>
+                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['ts_gtgt'] ?? 0), 2, ',', '.') }}</td>
+                                                        <td class="whitespace-nowrap px-2 py-2 text-right tabular-nums text-gray-700">{{ number_format((float) ($detail['thue_gtgt'] ?? 0), 2, ',', '.') }}</td>
                                                     </tr>
                                                 @endforeach
                                             </tbody>
