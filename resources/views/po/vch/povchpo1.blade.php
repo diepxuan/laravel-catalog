@@ -152,12 +152,22 @@
             <thead class="bg-gray-50">
                 <tr>
                     <th class="px-3 py-2 text-left font-medium text-gray-500">#</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã VT</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên vật tư</th>
-                    <th class="px-3 py-2 text-left font-medium text-gray-500">ĐVT</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã hàng</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên hàng</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Đvt</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Kho</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Vị trí</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Tồn</th>
                     <th class="px-3 py-2 text-right font-medium text-gray-500">Số lượng</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">Đơn giá</th>
-                    <th class="px-3 py-2 text-right font-medium text-gray-500">Thành tiền</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Đơn giá VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Thành tiền VND</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">%VAT</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">VAT VND</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Bộ phận</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Phí</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">SPCT</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Lô</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Hợp đồng</th>
                 </tr>
             </thead>
             <tbody>
@@ -167,12 +177,22 @@
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_vt }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $ct->ten_vt }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->dvt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->ma_kho }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->ma_vitri }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->ton_kho }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->so_luong }}</td>
-                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->gia_nt0, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->gia0, 2) }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->tien0, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->ts_gtgt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->thue_gtgt, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_bp }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_phi }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_spct }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_lo }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_hd }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
+                    <tr><td colspan="17" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
                 @endforelse
             </tbody>
         </table>

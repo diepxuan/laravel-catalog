@@ -207,18 +207,41 @@ class Povchpo1 extends Component
         $sttRec = $this->selectedSttRec ?: ($items->first()->stt_rec ?? null);
         if (null !== $sttRec && '' !== $sttRec) {
             try {
-                $chiTiet = DB::connection('sqlsrv')->table('POCT1')
-                    ->where('ma_cty', (string) \CatalogService::company()->id)
-                    ->where('stt_rec', $sttRec)
-                    ->orderBy('stt_rec0')->get()
+                // Task 600 — ảnh `po1-don-hang-mua.webp` có lưới chi tiết **16 cột**:
+                // Mã hàng, Tên hàng, Đvt, Kho, Vị trí, Tồn, Số lượng, Đơn giá VND,
+                // Thành tiền VND, %VAT, VAT VND, Bộ phận, Phí, SPCT, Lô, Hợp đồng.
+                // `asPOGetCT1` trả đủ các cột này (ton_kho từ Indmvt, ten_kho/ten_vitri/
+                // ten_lo/ten_bp/ten_phi/ten_spct/ten_hd join sẵn). Ở đây đọc bảng POCT1
+                // + join Indmvt để có ton_kho (wrapper `AsPOGetCt1` chưa dùng được do bug
+                // `$paramObj` chưa khởi tạo — đã fix ở PR #777 task 584).
+                $chiTiet = DB::connection('sqlsrv')->table('POCT1 as c')
+                    ->where('c.ma_cty', (string) \CatalogService::company()->id)
+                    ->where('c.stt_rec', $sttRec)
+                    ->leftJoin('Indmvt as v', function ($j) {
+                        $j->on('v.ma_cty', '=', 'c.ma_cty')->on('v.ma_vt', '=', 'c.ma_vt');
+                    })
+                    ->orderBy('c.stt_rec0')
+                    ->select('c.*', 'v.ton_kho as v_ton_kho')
+                    ->get()
                     ->map(static fn ($r) => (object) [
                         'stt_rec0' => $r->stt_rec0 ?? '',
                         'ma_vt' => $r->ma_vt ?? '',
                         'ten_vt' => $r->ten_vt ?? '',
                         'dvt' => $r->dvt ?? '',
+                        'ma_kho' => $r->ma_kho ?? '',
+                        'ma_vitri' => $r->ma_vitri ?? '',
+                        'ton_kho' => $r->v_ton_kho ?? 0,
                         'so_luong' => $r->so_luong ?? 0,
                         'gia_nt0' => $r->gia_nt0 ?? 0,
+                        'gia0' => $r->gia0 ?? 0,
                         'tien0' => $r->tien0 ?? 0,
+                        'ts_gtgt' => $r->ts_gtgt ?? 0,
+                        'thue_gtgt' => $r->thue_gtgt ?? 0,
+                        'ma_bp' => $r->ma_bp ?? '',
+                        'ma_phi' => $r->ma_phi ?? '',
+                        'ma_spct' => $r->ma_spct ?? '',
+                        'ma_lo' => $r->ma_lo ?? '',
+                        'ma_hd' => $r->ma_hd ?? '',
                     ]);
             } catch (\Throwable $e) {
                 report($e);

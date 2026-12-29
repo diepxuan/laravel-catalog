@@ -161,12 +161,26 @@ final class Povchpo1Query
         $companyCode = $this->resolveCompanyCode($maCty);
         $this->assertCompanyAccess($companyCode);
 
+        // Task 600: leftJoin Indmvt lấy ton_kho (giống web Povchpo1).
+        // POCT1 không có ton_kho; SP asPOGetCT1 join Indmvt, wrapper AsPOGetCt1
+        // từng lỗi $paramObj (đã fix PR #777) — đọc trực tiếp cho ổn định.
         return collect(
-            DB::connection('sqlsrv')->table('POCT1')
-                ->where('ma_cty', $companyCode)
-                ->where('stt_rec', trim($sttRec))
-                ->orderBy('stt_rec0')
+            DB::connection('sqlsrv')->table('POCT1 as c')
+                ->where('c.ma_cty', $companyCode)
+                ->where('c.stt_rec', trim($sttRec))
+                ->leftJoin('Indmvt as v', function ($j): void {
+                    $j->on('v.ma_cty', '=', 'c.ma_cty')->on('v.ma_vt', '=', 'c.ma_vt');
+                })
+                ->orderBy('c.stt_rec0')
+                ->select('c.*', 'v.ton_kho as v_ton_kho')
                 ->get()
+                ->map(static function ($r): object {
+                    if (!isset($r->ton_kho)) {
+                        $r->ton_kho = $r->v_ton_kho ?? 0;
+                    }
+
+                    return $r;
+                })
         );
     }
 
