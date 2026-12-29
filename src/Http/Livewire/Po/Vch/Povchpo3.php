@@ -212,6 +212,7 @@ class Povchpo3 extends Component
     public function render(): View
     {
         return view('catalog::po.vch.povchpo3', [
+            'maCt' => static::MA_CT,
             'phieuRows' => $this->phieuRows,
             'chiTietFiltered' => $this->chiTietFiltered,
             'selectedPhieuIndex' => $this->selectedPhieuIndex,
@@ -242,9 +243,19 @@ class Povchpo3 extends Component
             'tien_nt0' => (float) ($row['tien_nt0'] ?? 0),
             'thue_gtgt_nt' => (float) ($row['thue_gtgt_nt'] ?? 0),
             'tt_nt' => (float) ($row['tt_nt'] ?? 0),
+// Task 607 — PO7 (hoá đơn mua hàng nhập khẩu) hiển thị thêm bộ cột
+            // ngoại tệ + thuế NK/TTĐB theo ảnh `po7-hoa-don-mua-hang-nhap-khau.webp`.
+            'ma_nt' => (string) ($row['ma_nt'] ?? ''),
             'gia0' => (float) ($row['gia0'] ?? 0),
             'tien0' => (float) ($row['tien0'] ?? 0),
+            'cp_nt' => (float) ($row['cp_nt'] ?? 0),
             'cp' => (float) ($row['cp'] ?? 0),
+            'ts_nk' => (float) ($row['ts_nk'] ?? 0),
+            'thue_nk_nt' => (float) ($row['thue_nk_nt'] ?? 0),
+            'thue_nk' => (float) ($row['thue_nk'] ?? 0),
+            'ts_ttdb' => (float) ($row['ts_ttdb'] ?? 0),
+            'thue_ttdb_nt' => (float) ($row['thue_ttdb_nt'] ?? 0),
+            'thue_ttdb' => (float) ($row['thue_ttdb'] ?? 0),
             'ts_gtgt' => (float) ($row['ts_gtgt'] ?? 0),
             'thue_gtgt' => (float) ($row['thue_gtgt'] ?? 0),
         ];
