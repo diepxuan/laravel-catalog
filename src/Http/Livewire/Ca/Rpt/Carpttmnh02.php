@@ -19,7 +19,17 @@ use Illuminate\Contracts\View\View;
  */
 class Carpttmnh02 extends AbstractReport
 {
-    public string $pTk = '331';
+    /**
+     * Task 617 — mac dinh TK 112 (tien gui ngan hang).
+     *
+     * Menu 04.20.05 "So tien gui ngan hang" (CARptTMNH02, SP asCARptTMNH02).
+     * Truoc day dat '331' (cong no phai tra NCC) la sai nghiep vu: Sep chot
+     * 331 = cong no, 111 = tien mat/ban hang thu tien, 112 = tien gui NH.
+     * Kiem chung SP: pTk=112 -> 16 dong CA4 (Tk 11211 / doi ung 331);
+     * pTk=331 -> 27 dong CA2/PO3 (cong no); pTk=111 -> 139 dong CA1
+     * (quy tien mat).
+     */
+    public string $pTk = '112';
 
     public ?string $pNgay1 = null;
 

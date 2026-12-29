@@ -53,7 +53,9 @@ final class Carpttmnh02Query
 
         return AsCARptTMNH02::call([
             'pMa_Cty' => $companyCode,
-            'pTk'     => trim((string) ($q['tk'] ?? '')),
+            // Task 617: mac dinh TK 112 (tien gui ngan hang) cho "So tien gui ngan hang";
+        // 331 la cong no phai tra, 111 la tien mat. Web Carpttmnh02 pTk='112'.
+        'pTk'     => trim((string) ($q['tk'] ?? '112')) !== '' ? trim((string) ($q['tk'] ?? '112')) : '112',
             'pNgay1'  => (string) ($q['ngay1'] ?? now()->startOfMonth()->toDateString()),
             'pNgay2'  => (string) ($q['ngay2'] ?? now()->toDateString()),
             'pMaNt'   => trim((string) ($q['ma_nt'] ?? 'VND')),
