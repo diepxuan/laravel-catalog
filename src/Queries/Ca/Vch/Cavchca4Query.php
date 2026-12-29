@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Queries\Ca\Vch;
 
+use Diepxuan\Catalog\Models\Simba\CaCt2;
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
 use Diepxuan\Simba\StoredProcedures\AsGLRptNKC03;
 use Illuminate\Support\Collection;
@@ -84,5 +85,22 @@ final class Cavchca4Query
         }
 
         return array_keys(\is_array($first) ? $first : get_object_vars($first));
+    }
+
+    /**
+     * Chi tiết phiếu báo nợ (CACT2) theo `stt_rec` — task 610.
+     *
+     * @return Collection<int, \Diepxuan\Catalog\Models\Simba\CaCt2>
+     */
+    public function details(string $sttRec, ?string $maCty = null): Collection
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        return CaCt2::query()
+            ->where('ma_cty', $companyCode)
+            ->where('stt_rec', trim($sttRec))
+            ->orderBy('stt_rec0')
+            ->get();
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Diepxuan\Catalog\Http\Api\V1\Ca\Vch;
 
+use Diepxuan\Catalog\Http\Resources\V1\Ca\Vch\Cavchca4DetailResource;
 use Diepxuan\Catalog\Http\Resources\V1\Ca\Vch\Cavchca4Resource;
 use Diepxuan\Catalog\Queries\Ca\Vch\Cavchca4Query;
 use Illuminate\Http\JsonResponse;
@@ -31,8 +32,11 @@ use Illuminate\Http\Request;
  * Endpoint:
  * - GET /api/v1/ca/vch/cavchca4   danh sách (phân trang)
  */
-final class Cavchca4Controller
+class Cavchca4Controller
 {
+    /** Sub-resource: GET .../{id}/details (task 610). */
+    public const SUB_RESOURCES = ['details' => 'details'];
+
     private const PER_PAGE_DEFAULT = 50;
     private const PER_PAGE_MAX = 200;
 
@@ -62,6 +66,20 @@ final class Cavchca4Controller
                 'current_page' => $page,
                 'last_page'    => (int) max(1, ceil($total / $perPage)),
             ],
+        ]);
+    }
+
+    /**
+     * GET /api/v1/ca/vch/cavchca4/{stt_rec}/details — chi tiết phiếu báo nợ (CACT1).
+     */
+    public function details(string $sttRec, Request $request, Cavchca4Query $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+        $rows = $query->details($sttRec, \is_string($maCty) ? $maCty : null);
+
+        return response()->json([
+            'data' => Cavchca4DetailResource::collection($rows)->resolve($request),
+            'meta' => ['total' => $rows->count()],
         ]);
     }
 }
