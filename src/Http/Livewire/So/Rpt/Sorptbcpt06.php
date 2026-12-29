@@ -18,8 +18,8 @@ use Illuminate\Contracts\View\View;
  */
 class Sorptbcpt06 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
-    public ?string $pNgay2 = null;
+    public string $pNgay1 = '';
+    public string $pNgay2 = '';
     public string $pMa_kh = '';
     public string $pMa_nhkh = '';
     public string $pMa_plkh1 = '';
@@ -36,14 +36,23 @@ class Sorptbcpt06 extends AbstractReport
     public string $pMa_kho = '';
     public string $pMa_vt = '';
     public string $pMa_nhvt = '';
-    public string $pHang_ban = '';
-    public string $pkhuyen_mai = '';
-    public string $pTra_ck = '';
-    public string $pTra_lai = '';
+    public string $pHang_ban = '1';
+    public string $pkhuyen_mai = '1';
+    public string $pTra_ck = '1';
+    public string $pTra_lai = '1';
     public string $pMa_NT = '';
-    public string $pGroup = '';
-    public string $pDetail = '';
-    public string $pTieu_de = 'Báo cáo bán hàng theo hai chỉ tiêu';
+
+    /** Radio chon loai tien: 'VND' hoac 'NT' (anh: (•) VND). */
+    public string $pLoaiNt = 'VND';
+    /** Nhom theo — mac dinh 'Ma_KH' (anh: Khach hang; form goc SelectedIndex=0). */
+    public string $pGroup = 'Ma_KH';
+    /** Chi tiet theo — mac dinh 'Ma_VT' (anh: Vat tu; form goc SelectedIndex=0). */
+    public string $pDetail = 'Ma_VT';
+    /** Tieu de bao cao — theo anh SimbaERP (chu HOA). */
+    public string $pTieu_de = 'BÁO CÁO BÁN HÀNG THEO HAI CHỈ TIÊU';
+
+    /** Mau bao cao (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
 
     protected function spClass(): string
     {
@@ -83,6 +92,33 @@ class Sorptbcpt06 extends AbstractReport
             'pGroup' => $this->pGroup,
             'pDetail' => $this->pDetail,
         ];
+    }
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
+    }
+
+    public function updatedPLoaiNt(string $value): void
+    {
+        if ('VND' === $value) {
+            $this->pMa_NT = 'VND';
+        } elseif ('VND' === $this->pMa_NT) {
+            $this->pMa_NT = '';
+        }
     }
 
     public function render(): View
