@@ -35,6 +35,12 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * `POST` tạo phiếu (asGLInsPH1 + asGLInsCt1), `PUT/PATCH` sửa (asGLUpdPH1 +
  * asGLDelCt1 + asGLInsCt1), `DELETE` xoá (asGLDelPh1). ⚠️ GHI DỮ LIỆU THẬT.
  *
+ * ## Tìm kiếm nâng cao (Task 597)
+ *
+ * 11 tiêu chí: header `ngay_ct1/2`, `so_ct1/2`, `so_tien1/2` (GLPH1) +
+ * chi tiết `ma_kh`, `tk`, `ma_bp`, `ma_phi`, `ma_hd`, `ma_spct`, `ma_lo`,
+ * `dien_giai` (GLCT1). Query dựng `pKeyPh`/`pKeyCt` bằng `escape()`.
+ *
  * ## Master-detail — 3 endpoint
  *
  * | Method | Endpoint | Nội dung |
@@ -65,16 +71,26 @@ class Glvchgl1Controller
     public function index(Request $request, Glvchgl1Query $query): AnonymousResourceCollection
     {
         $validated = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'ma_cty' => ['nullable', 'string', 'max:3'],
+            'search'    => ['nullable', 'string', 'max:100'],
+            'ma_cty'    => ['nullable', 'string', 'max:3'],
+            // Task 597 — 11 tiêu chí tìm kiếm nâng cao (frmGlVchGL1Find).
+            'ngay_ct1'  => ['nullable', 'date'],
+            'ngay_ct2'  => ['nullable', 'date', 'after_or_equal:ngay_ct1'],
+            'so_ct1'    => ['nullable', 'string', 'max:20'],
+            'so_ct2'    => ['nullable', 'string', 'max:20'],
+            'so_tien1'  => ['nullable', 'numeric'],
+            'so_tien2'  => ['nullable', 'numeric'],
+            'ma_kh'     => ['nullable', 'string', 'max:20'],
+            'tk'        => ['nullable', 'string', 'max:20'],
+            'ma_bp'     => ['nullable', 'string', 'max:20'],
+            'ma_phi'    => ['nullable', 'string', 'max:20'],
+            'ma_hd'     => ['nullable', 'string', 'max:20'],
+            'ma_spct'   => ['nullable', 'string', 'max:20'],
+            'ma_lo'     => ['nullable', 'string', 'max:20'],
+            'dien_giai' => ['nullable', 'string', 'max:255'],
         ]);
 
-        return Glvchgl1Resource::collection(
-            $query->list(
-                $validated['search'] ?? null,
-                $validated['ma_cty'] ?? null,
-            )
-        );
+        return Glvchgl1Resource::collection($query->list($validated));
     }
 
     /**

@@ -74,27 +74,77 @@ class Glvchgl1Query
      *
      * @return Collection<int, object>
      */
-    public function list(?string $search = null, ?string $maCty = null): Collection
+    public function list(array|string|null $filters = null, ?string $maCty = null): Collection
     {
-        $companyCode = $this->resolveCompanyCode($maCty);
+        // Tương thích signature cũ: list(?string $search, ?string $maCty).
+        if (\is_string($filters) || null === $filters) {
+            $filters = ['search' => $filters];
+        }
+
+        $companyCode = $this->resolveCompanyCode($maCty ?? ($filters['ma_cty'] ?? null));
         $this->assertCompanyAccess($companyCode);
 
+        $f = static fn (string $k): string => trim((string) ($filters[$k] ?? ''));
+        $esc = fn (string $v): string => $this->escape($v);
+
         $keyPh = [
-            "ma_cty = '" . $this->escape($companyCode) . "'",
-            "ma_ct = '" . $this->escape(self::MA_CT) . "'",
+            "ma_cty = '" . $esc($companyCode) . "'",
+            "ma_ct = '" . $esc(self::MA_CT) . "'",
         ];
 
-        $keyword = trim((string) ($search ?? ''));
-
+        $keyword = $f('search');
         if ('' !== $keyword) {
-            // Escape quote giong web (nhan doi) — KHONG truyen WHERE tho.
-            $s = $this->escape($keyword);
-            $keyPh[] = "so_ct like N'%{$s}%'";
+            $keyPh[] = "so_ct like N'%" . $esc($keyword) . "%'";
+        }
+
+        // Task 597 — Tìm kiếm nâng cao (frmGlVchGL1Find + frmVoucherFind).
+        if ('' !== $f('ngay_ct1')) {
+            $keyPh[] = "ngay_ct >= '" . $esc($f('ngay_ct1')) . "'";
+        }
+        if ('' !== $f('ngay_ct2')) {
+            $keyPh[] = "ngay_ct <= '" . $esc($f('ngay_ct2')) . " 23:59:59'";
+        }
+
+        if ('' !== $f('so_ct1') && '' !== $f('so_ct2')) {
+            $keyPh[] = "(so_ct between N'" . $esc($f('so_ct1')) . "' and N'" . $esc($f('so_ct2')) . "')";
+        } elseif ('' !== $f('so_ct1')) {
+            $keyPh[] = "so_ct >= N'" . $esc($f('so_ct1')) . "'";
+        } elseif ('' !== $f('so_ct2')) {
+            $keyPh[] = "so_ct <= N'" . $esc($f('so_ct2')) . "'";
+        }
+
+        if ('' !== $f('so_tien1') && '' !== $f('so_tien2')) {
+            $keyPh[] = '(t_tt_nt between ' . (float) $f('so_tien1') . ' and ' . (float) $f('so_tien2') . ')';
+        } elseif ('' !== $f('so_tien1')) {
+            $keyPh[] = 't_tt_nt >= ' . (float) $f('so_tien1');
+        } elseif ('' !== $f('so_tien2')) {
+            $keyPh[] = 't_tt_nt <= ' . (float) $f('so_tien2');
+        }
+
+        // Thông tin chi tiết → GLCT1 (SP lọc `stt_rec in (select ... GLCT1 where @pKeyCt)`).
+        $ctFilter = "ma_cty = '" . $esc($companyCode) . "'";
+        foreach ([
+            'ma_kh'   => 'ma_kh',
+            'tk'      => 'tk',
+            'ma_bp'   => 'ma_bp',
+            'ma_phi'  => 'ma_phi',
+            'ma_hd'   => 'ma_hd',
+            'ma_spct' => 'ma_spct',
+            'ma_lo'   => 'ma_lo',
+        ] as $key => $col) {
+            $val = $f($key);
+            if ('' === $val) {
+                continue;
+            }
+            $ctFilter .= " and {$col} like N'" . $esc($val) . "%'";
+        }
+        if ('' !== $f('dien_giai')) {
+            $ctFilter .= " and dien_giai like N'%" . $esc($f('dien_giai')) . "%'";
         }
 
         return AsGLFilt1::call([
             'pKeyPh' => implode(' and ', $keyPh),
-            'pKeyCt' => "ma_cty = '" . $this->escape($companyCode) . "'",
+            'pKeyCt' => $ctFilter,
         ]);
     }
 

@@ -29,6 +29,82 @@ class Glvchgl1 extends Component
 
     public ?string $errorMessage = null;
 
+    /**
+     * Task 597 — hộp **Tìm kiếm** nâng cao theo `frmGlVchGL1Find : frmVoucherFind`
+     * (ảnh `glvchgl1-tim-kiem.webp`): Thông tin chung (Chứng từ ngày, Chứng từ số,
+     * Số tiền — tag `t_tt_nt`) + Thông tin chi tiết (Mã khách hàng, Tài khoản,
+     * Mã bộ phận, Mã phí, Mã hợp đồng, Mã SPCT, Mã lô, Diễn giải).
+     * DLL: `txt<Field>` → `and <field> like N'..%'`; `Dien_giai` dùng `%..%`;
+     * chi tiết lọc trên `GLCT1` (`asGLFilt1` dùng `pKeyCt` cho GLCT1).
+     */
+    public bool $showFilter = false;
+
+    public string $pNgayCt1 = '';
+
+    public string $pNgayCt2 = '';
+
+    public string $pSoCt1 = '';
+
+    public string $pSoCt2 = '';
+
+    public string $pSoTien1 = '';
+
+    public string $pSoTien2 = '';
+
+    public string $pMaKh = '';
+
+    public string $pTK = '';
+
+    public string $pMaBp = '';
+
+    public string $pMaPhi = '';
+
+    public string $pMaHd = '';
+
+    public string $pMaSpct = '';
+
+    public string $pMaLo = '';
+
+    public string $pDienGiai = '';
+
+    public function toggleFilter(): void
+    {
+        $this->showFilter = !$this->showFilter;
+    }
+
+    public function applyFilter(): void
+    {
+        $this->showFilter = false;
+    }
+
+    public function clearFilter(): void
+    {
+        foreach ([
+            'pNgayCt1', 'pNgayCt2', 'pSoCt1', 'pSoCt2', 'pSoTien1', 'pSoTien2',
+            'pMaKh', 'pTK', 'pMaBp', 'pMaPhi', 'pMaHd', 'pMaSpct', 'pMaLo',
+            'pDienGiai',
+        ] as $field) {
+            $this->{$field} = '';
+        }
+
+        $this->showFilter = false;
+    }
+
+    public function hasFilter(): bool
+    {
+        foreach ([
+            'pNgayCt1', 'pNgayCt2', 'pSoCt1', 'pSoCt2', 'pSoTien1', 'pSoTien2',
+            'pMaKh', 'pTK', 'pMaBp', 'pMaPhi', 'pMaHd', 'pMaSpct', 'pMaLo',
+            'pDienGiai',
+        ] as $field) {
+            if ('' !== trim($this->{$field})) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function selectVoucher(string $sttRec): void
     {
         $this->selectedSttRec = $sttRec;
@@ -45,9 +121,52 @@ class Glvchgl1 extends Component
                 $keyPh[] = "so_ct like N'%{$s}%'";
             }
 
+            // Task 597 — Tìm kiếm nâng cao (frmGlVchGL1Find + frmVoucherFind).
+            if ('' !== trim($this->pNgayCt1)) {
+                $keyPh[] = "ngay_ct >= '".$this->sqlDate($this->pNgayCt1)."'";
+            }
+            if ('' !== trim($this->pNgayCt2)) {
+                $keyPh[] = "ngay_ct <= '".$this->sqlDate($this->pNgayCt2)." 23:59:59'";
+            }
+            if ('' !== trim($this->pSoCt1) && '' !== trim($this->pSoCt2)) {
+                $keyPh[] = "(so_ct between N'".$this->sqlStr($this->pSoCt1)."' and N'".$this->sqlStr($this->pSoCt2)."')";
+            } elseif ('' !== trim($this->pSoCt1)) {
+                $keyPh[] = "so_ct >= N'".$this->sqlStr($this->pSoCt1)."'";
+            } elseif ('' !== trim($this->pSoCt2)) {
+                $keyPh[] = "so_ct <= N'".$this->sqlStr($this->pSoCt2)."'";
+            }
+            if ('' !== trim($this->pSoTien1) && '' !== trim($this->pSoTien2)) {
+                $keyPh[] = '(t_tt_nt between '.(float) $this->pSoTien1.' and '.(float) $this->pSoTien2.')';
+            } elseif ('' !== trim($this->pSoTien1)) {
+                $keyPh[] = 't_tt_nt >= '.(float) $this->pSoTien1;
+            } elseif ('' !== trim($this->pSoTien2)) {
+                $keyPh[] = 't_tt_nt <= '.(float) $this->pSoTien2;
+            }
+
+            // Thông tin chi tiết → GLCT1.
+            $ctFilter = "ma_cty = '{$maCty}'";
+            foreach ([
+                'ma_kh' => $this->pMaKh,
+                'tk' => $this->pTK,
+                'ma_bp' => $this->pMaBp,
+                'ma_phi' => $this->pMaPhi,
+                'ma_hd' => $this->pMaHd,
+                'ma_spct' => $this->pMaSpct,
+                'ma_lo' => $this->pMaLo,
+            ] as $col => $val) {
+                $val = trim((string) $val);
+                if ('' === $val) {
+                    continue;
+                }
+                $ctFilter .= " and {$col} like N'".$this->sqlStr($val)."%'";
+            }
+            if ('' !== trim($this->pDienGiai)) {
+                $ctFilter .= " and dien_giai like N'%".$this->sqlStr($this->pDienGiai)."%'";
+            }
+
             $rows = AsGLFilt1::call([
                 'pKeyPh' => implode(' and ', $keyPh),
-                'pKeyCt' => "ma_cty = '{$maCty}'",
+                'pKeyCt' => $ctFilter,
             ]);
             $this->errorMessage = null;
         } catch (\Throwable $e) {
@@ -94,6 +213,21 @@ class Glvchgl1 extends Component
             'items' => $items,
             'total' => $items->count(),
             'chiTiet' => $chiTiet,
+            'hasFilter' => $this->hasFilter(),
         ])->layout('catalog::layouts.app');
+    }
+
+    private function sqlStr(string $value): string
+    {
+        return str_replace("'", "''", trim($value));
+    }
+
+    private function sqlDate(string $value): string
+    {
+        try {
+            return \Illuminate\Support\Carbon::parse($value)->format('Y-m-d');
+        } catch (\Throwable) {
+            return $value;
+        }
     }
 }
