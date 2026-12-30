@@ -13,9 +13,9 @@ use Illuminate\Contracts\View\View;
  */
 class Inrptbkn04 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
+    public string $pNgay1 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pNgay2 = '';
 
     public string $pSoct1 = '';
 
@@ -57,6 +57,12 @@ class Inrptbkn04 extends AbstractReport
 
     public string $pLoai_gd = '';
 
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'BẢNG KÊ PHIẾU NHẬP KHO';
+
     protected function spClass(): string
     {
         return AsINRptBKN04::class;
@@ -92,6 +98,36 @@ class Inrptbkn04 extends AbstractReport
             'pGroupType' => trim($this->pGroupType),
             'pLoai_gd' => trim($this->pLoai_gd),
         ];
+    }
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
+    }
+
+    /**
+     * SP tra 3405 dong (vt='', ky 11/2026) -> gioi han 300 dong cho UI.
+     */
+    public function submit(): void
+    {
+        parent::submit();
+
+        if (count($this->rows) > 300) {
+            $this->rows = array_slice($this->rows, 0, 300);
+        }
     }
 
     public function render(): View
