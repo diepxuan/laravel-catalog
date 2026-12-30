@@ -32,7 +32,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/fa/dict/fadmnv         danh sách (`?search=`)
  * - GET /api/v1/fa/dict/fadmnv/{ma_nv} chi tiết
  */
-final class FadmnvController
+class FadmnvController
 {
     /**
      * GET /api/v1/fa/dict/fadmnv
@@ -71,5 +71,29 @@ final class FadmnvController
         }
 
         return new FadmnvResource($row);
+    }
+
+    /**
+     * PUT /api/v1/fa/dict/fadmnv/{ma_nv} — cập nhật (edit-only, task 575).
+     */
+    public function update(Request $request, string $maNv, FadmnvQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_nv' => ['required', 'string', 'max:255'],
+            'ksd'    => ['nullable', 'boolean'],
+            'ma_cty' => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($maNv, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_nv']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật '{$result['ma_nv']}'."]);
     }
 }

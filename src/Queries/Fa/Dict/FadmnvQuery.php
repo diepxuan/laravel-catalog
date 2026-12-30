@@ -6,6 +6,7 @@ namespace Diepxuan\Catalog\Queries\Fa\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
 use Diepxuan\Simba\StoredProcedures\AsFAGetDMNV;
+use Diepxuan\Simba\StoredProcedures\AsFAUpdDMNV;
 use Illuminate\Support\Collection;
 
 /**
@@ -62,5 +63,38 @@ final class FadmnvQuery
         }
 
         return array_keys(\is_array($first) ? $first : get_object_vars($first));
+    }
+
+    /**
+     * Cập nhật nguồn vốn (asFAUpdDMNV) — task 575.
+     *
+     * Web `Fa\Dict\Fadmnv` là **edit-only** (chỉ nút Sửa; không Mới/Xoá).
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nv:string,ret:int}
+     */
+    public function update(string $maNv, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim($maNv));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nv`.');
+        }
+
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsFAUpdDMNV::call([
+            'pMa_cty' => $companyCode,
+            'pMa_nv'  => $ma,
+            'pTen_nv' => trim((string) ($data['ten_nv'] ?? '')),
+            'pKsd'    => (bool) ($data['ksd'] ?? true),
+            'pLUser'  => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_nv' => $ma, 'ret' => (int) $ret];
     }
 }
