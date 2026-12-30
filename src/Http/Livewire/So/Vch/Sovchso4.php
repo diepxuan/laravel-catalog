@@ -196,6 +196,13 @@ class Sovchso4 extends Component
             $this->errorMessage = 'Không tải được phiếu nhập hàng bán trả lại: '.$e->getMessage();
         }
 
+        // ⚠️ cty 001 có 4.130 chứng từ → render 4130 dòng + 2 link mỗi dòng vượt
+        // 30s (max_execution_time). Cắt hiển thị 300 dòng đầu (giống cap report
+        // F5 task 486); vẫn hiển thị tổng số để user biết.
+        $allRows = collect($rows);
+        $fullTotal = $allRows->count();
+        $rows = $allRows->take(300);
+
         $items = collect($rows)->map(static fn ($item) => (object) [
             'stt_rec' => $item->stt_rec ?? '',
             'ma_ct' => $item->ma_ct ?? '',
@@ -245,7 +252,7 @@ class Sovchso4 extends Component
 
         return view('catalog::so.vch.sovchso4', [
             'items' => $items,
-            'total' => $items->count(),
+            'total' => $fullTotal,
             'chiTiet' => $chiTiet,
             'hasFilter' => $this->hasFilter(),
         ])->layout('catalog::layouts.app');

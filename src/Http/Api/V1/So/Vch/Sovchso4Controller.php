@@ -164,4 +164,113 @@ class Sovchso4Controller
             ],
         ]);
     }
+
+    /**
+     * POST /api/v1/so/vch/sovchso4 — tạo phiếu SO4 (master-detail, task 587).
+     */
+    public function store(Request $request, Sovchso4Query $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->saveHeader($data, null, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => "Đã tạo phiếu SO4 '{$result['stt_rec']}'.",
+            'stt_rec' => $result['stt_rec'],
+        ], 201);
+    }
+
+    /**
+     * PUT /api/v1/so/vch/sovchso4/{stt_rec} — cập nhật phiếu SO4 (task 587).
+     */
+    public function update(Request $request, string $sttRec, Sovchso4Query $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->saveHeader($data, $sttRec, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => "Đã cập nhật phiếu SO4 '{$result['stt_rec']}'.",
+            'stt_rec' => $result['stt_rec'],
+        ]);
+    }
+
+    /**
+     * DELETE /api/v1/so/vch/sovchso4/{stt_rec} — xoá phiếu SO4 (task 587).
+     */
+    public function destroy(string $sttRec, Request $request, Sovchso4Query $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($sttRec, \is_string($maCty) ? $maCty : null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá phiếu SO4 '{$sttRec}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_kh'       => ['required', 'string', 'max:20'],
+            'ngay_ct'     => ['required', 'date'],
+            'ngay_lct'    => ['nullable', 'date'],
+            'ngay_hd'     => ['nullable', 'date'],
+            'so_ct'       => ['nullable', 'string', 'max:50'],
+            'so_hd'       => ['nullable', 'string', 'max:50'],
+            'so_seri'     => ['nullable', 'string', 'max:50'],
+            'so_seri_mhd' => ['nullable', 'string', 'max:50'],
+            'ten_kh_vat'  => ['nullable', 'string', 'max:255'],
+            'dia_chi_vat' => ['nullable', 'string', 'max:255'],
+            'ma_so_thue'  => ['nullable', 'string', 'max:50'],
+            'nguoi_gd'    => ['nullable', 'string', 'max:100'],
+            'dien_giai'   => ['nullable', 'string', 'max:1000'],
+            'ma_nt'       => ['nullable', 'string', 'max:10'],
+            'ty_gia'      => ['nullable', 'numeric'],
+            'ma_httt'     => ['nullable', 'string', 'max:20'],
+            'tk_pt'       => ['nullable', 'string', 'max:20'],
+            'tk_thue'     => ['nullable', 'string', 'max:20'],
+            'gia_tb'      => ['nullable', 'numeric'],
+            't_thue'      => ['nullable', 'numeric'],
+            't_ck'        => ['nullable', 'numeric'],
+            't_tt'        => ['nullable', 'numeric'],
+            't_so_luong'  => ['nullable', 'numeric'],
+            't_tien'      => ['nullable', 'numeric'],
+            'ma_cty'      => ['nullable', 'string', 'max:3'],
+            'details'     => ['present', 'array'],
+            'details.*.ma_vt'    => ['required_with:details', 'string', 'max:30'],
+            'details.*.ten_vt'   => ['nullable', 'string', 'max:255'],
+            'details.*.dvt'      => ['nullable', 'string', 'max:20'],
+            'details.*.so_luong' => ['nullable', 'numeric'],
+            'details.*.gia'      => ['nullable', 'numeric'],
+            'details.*.tl_ck'    => ['nullable', 'numeric'],
+            'details.*.ts_gtgt'  => ['nullable', 'numeric'],
+            'details.*.ma_kho'   => ['nullable', 'string', 'max:20'],
+            'details.*.ma_lo'    => ['nullable', 'string', 'max:30'],
+            'details.*.ma_bp'    => ['nullable', 'string', 'max:20'],
+            'details.*.ma_hd'    => ['nullable', 'string', 'max:30'],
+            'details.*.ma_phi'   => ['nullable', 'string', 'max:20'],
+            'details.*.ma_spct'  => ['nullable', 'string', 'max:30'],
+            'details.*.ma_nvkd'  => ['nullable', 'string', 'max:20'],
+            'details.*.tk_gv'    => ['nullable', 'string', 'max:20'],
+            'details.*.tk_vt'    => ['nullable', 'string', 'max:20'],
+        ]);
+    }
 }
