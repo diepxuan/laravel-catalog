@@ -114,4 +114,99 @@ class Povchpo1Controller
             )
         );
     }
+
+    /**
+     * POST /api/v1/po/vch/povchpo1 — tạo đơn đặt hàng PO1 (task 583).
+     */
+    public function store(Request $request, Povchpo1Query $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->saveHeader($data, null, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => "Đã tạo đơn PO1 '{$result['stt_rec']}'.",
+            'stt_rec' => $result['stt_rec'],
+        ], 201);
+    }
+
+    /**
+     * PUT /api/v1/po/vch/povchpo1/{stt_rec} — cập nhật PO1 (task 583).
+     */
+    public function update(Request $request, string $sttRec, Povchpo1Query $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->saveHeader($data, $sttRec, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json([
+            'message' => "Đã cập nhật PO1 '{$result['stt_rec']}'.",
+            'stt_rec' => $result['stt_rec'],
+        ]);
+    }
+
+    /**
+     * DELETE /api/v1/po/vch/povchpo1/{stt_rec} — xoá PO1 (task 583).
+     */
+    public function destroy(string $sttRec, Request $request, Povchpo1Query $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($sttRec, \is_string($maCty) ? $maCty : null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá PO1 '{$sttRec}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_kh'       => ['required', 'string', 'max:20'],
+            'ngay_ct'     => ['required', 'date'],
+            'ngay_lct'    => ['nullable', 'date'],
+            'so_ct'       => ['nullable', 'string', 'max:50'],
+            'nguoi_gd'    => ['nullable', 'string', 'max:100'],
+            'dien_giai'   => ['nullable', 'string', 'max:1000'],
+            'ma_tt_po'    => ['nullable', 'string', 'max:20'],
+            'ma_nt'       => ['nullable', 'string', 'max:10'],
+            'ty_gia'      => ['nullable', 'numeric'],
+            't_tien_nt0'  => ['nullable', 'numeric'],
+            't_tien0'     => ['nullable', 'numeric'],
+            't_thue'      => ['nullable', 'numeric'],
+            't_thue_nt'   => ['nullable', 'numeric'],
+            't_tt'        => ['nullable', 'numeric'],
+            't_tt_nt'     => ['nullable', 'numeric'],
+            't_so_luong'  => ['nullable', 'numeric'],
+            'trang_thai'  => ['nullable', 'string', 'max:5'],
+            'ma_cty'      => ['nullable', 'string', 'max:3'],
+            'details'     => ['present', 'array'],
+            'details.*.ma_vt'    => ['required_with:details', 'string', 'max:30'],
+            'details.*.ten_vt'   => ['nullable', 'string', 'max:255'],
+            'details.*.dvt'      => ['nullable', 'string', 'max:20'],
+            'details.*.so_luong' => ['nullable', 'numeric'],
+            'details.*.gia'      => ['nullable', 'numeric'],
+            'details.*.gia_nt0'  => ['nullable', 'numeric'],
+            'details.*.ts_gtgt'  => ['nullable', 'numeric'],
+            'details.*.ma_kho'   => ['nullable', 'string', 'max:20'],
+            'details.*.ma_vitri'  => ['nullable', 'string', 'max:20'],
+            'details.*.ma_lo'     => ['nullable', 'string', 'max:30'],
+            'details.*.ma_bp'     => ['nullable', 'string', 'max:20'],
+            'details.*.ma_phi'    => ['nullable', 'string', 'max:20'],
+            'details.*.ma_spct'   => ['nullable', 'string', 'max:30'],
+        ]);
+    }
 }
