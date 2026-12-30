@@ -53,7 +53,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/fa/dict/fadmldts           danh sách (`?search=`)
  * - GET /api/v1/fa/dict/fadmldts/{ma_ldtg} chi tiết
  */
-final class FadmldtsController
+class FadmldtsController
 {
     /**
      * GET /api/v1/fa/dict/fadmldts
@@ -87,5 +87,72 @@ final class FadmldtsController
         }
 
         return new FadmldtsResource($row);
+    }
+
+    /**
+     * POST /api/v1/fa/dict/fadmldts — tạo lý do tăng/giảm (task 577).
+     */
+    public function store(Request $request, FadmldtsQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ma_ldtg'  => ['required', 'string', 'max:20'],
+            'ten_ldtg' => ['required', 'string', 'max:255'],
+            'tg'       => ['nullable', 'string', 'max:20'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo '{$result['ma_ldtg']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo '{$result['ma_ldtg']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/fa/dict/fadmldts/{ma_ldtg} — cập nhật (task 577).
+     */
+    public function update(Request $request, string $maLdtg, FadmldtsQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_ldtg' => ['required', 'string', 'max:255'],
+            'tg'       => ['nullable', 'string', 'max:20'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($maLdtg, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_ldtg']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật '{$result['ma_ldtg']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/fa/dict/fadmldts/{ma_ldtg} — xoá (task 577).
+     */
+    public function destroy(string $maLdtg, Request $request, FadmldtsQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maLdtg, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá '{$maLdtg}'."]);
     }
 }
