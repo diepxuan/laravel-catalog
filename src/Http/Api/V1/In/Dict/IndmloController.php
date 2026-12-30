@@ -32,7 +32,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/in/dict/indmlo          danh sách (`?search=`)
  * - GET /api/v1/in/dict/indmlo/{ma_lo}  chi tiết
  */
-final class IndmloController
+class IndmloController
 {
     /**
      * GET /api/v1/in/dict/indmlo
@@ -71,5 +71,80 @@ final class IndmloController
         }
 
         return new IndmloResource($row);
+    }
+
+    /**
+     * POST /api/v1/in/dict/indmlo — tạo lô hàng (task 580).
+     */
+    public function store(Request $request, IndmloQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ma_lo'      => ['required', 'string', 'max:20'],
+            'ten_lo'     => ['required', 'string', 'max:255'],
+            'han_dung'   => ['nullable', 'date'],
+            'trang_thai' => ['nullable', 'string', 'max:5'],
+            'ksd'        => ['nullable', 'boolean'],
+            'ma_cty'     => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json([
+                'message' => "Không thể tạo lô hàng '{$result['ma_lo']}'.",
+                'ret'     => $result['ret'],
+            ], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo lô hàng '{$result['ma_lo']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/in/dict/indmlo/{ma_lo} — cập nhật lô hàng (task 580).
+     */
+    public function update(Request $request, string $maLo, IndmloQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_lo'     => ['required', 'string', 'max:255'],
+            'han_dung'   => ['nullable', 'date'],
+            'trang_thai' => ['nullable', 'string', 'max:5'],
+            'ksd'        => ['nullable', 'boolean'],
+            'ma_cty'     => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($maLo, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json([
+                'message' => "Không thể cập nhật lô hàng '{$result['ma_lo']}'.",
+                'ret'     => $result['ret'],
+            ], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật lô hàng '{$result['ma_lo']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/in/dict/indmlo/{ma_lo} — xoá lô hàng (task 580).
+     */
+    public function destroy(string $maLo, Request $request, IndmloQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maLo, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá lô hàng '{$maLo}'."]);
     }
 }
