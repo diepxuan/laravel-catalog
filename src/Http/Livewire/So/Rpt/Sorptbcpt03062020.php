@@ -9,7 +9,25 @@ use Diepxuan\Simba\StoredProcedures\AsSORptBCPT03;
 use Illuminate\Contracts\View\View;
 
 /**
- * SORptBCPT03 — 37 tham so.
+ * Task 054 — SO: Báo cáo chi tiết lãi lỗ theo mặt hàng (SORptBCPT03).
+ *
+ * 🔑 RÀ SOÁT ẢNH `sorptbcpt03-chi-tiet-lai-lo-mat-hang-loc.webp` + form gốc
+ * `frmSORptBCPT03.cs` `LoadData()` (29 tham số):
+ *   (CompanyID, txtNgay1, txtNgay2, txtMa_Kh, txtMa_NhKh, txtMa_vt, txtMa_nhvt,
+ *    txtMa_kho, txtMa_Bp, txtMa_Nvkd, txtMa_hd, txtMa_nhhd, txtMa_plkh1..3,
+ *    txtMa_plvt1..3, **ChkKhuyen_mai**, **ChkTra_ck**, **ChkHang_ban**,
+ *    **ChkTra_lai**, txtMa_Nt, txtTk_BH, txtTK_QL, **chkNC_BH**, **chkNc_QL**,
+ *    txtTK_CPBH_DU, txtTK_QKDN_DU).
+ *
+ * 🔑 BUG WRAPPER ĐÃ SỬA: `AsSORptBCPT03::call()` gửi **24 param**, SP 29 →
+ * thiếu `pTkCP_QL`, `pPsNc_BH`, `pPsNc_QL`, `pTKCP_BH_DU`, `pTKCP_QL_DU`
+ * (+ `callWithParams` đã đủ). Component payload chỉ gửi 24 → **thiếu 5**.
+ *
+ * Ảnh: Mẫu báo cáo | Tiêu đề ("BÁO CÁO CHI TIẾT LÃI LỖ THEO MẶT HÀNG") |
+ * Kỳ báo cáo (tháng + 01/12→31/12) | Khách hàng | P.Loại 1/2/3 | Hợp đồng |
+ * Nhóm hợp đồng | Mã vật tư | Nhóm vật tư | Mã kho | Mã bộ phận | Mã NVKD |
+ * **TK CP bán hàng (641) + Nợ/Có** | TK DU | **TK CP QLDN (642) + Nợ/Có** |
+ * TK DU | **Trừ: Hàng bán trả lại** (checkbox) | Mã ngoại tệ (VND/Ngoại tệ).
  */
 class Sorptbcpt03062020 extends AbstractReport
 {
@@ -59,6 +77,27 @@ class Sorptbcpt03062020 extends AbstractReport
 
     public ?string $pTkCP_BH = null;
 
+    public ?string $pTkCP_QL = null;
+
+    public ?string $pPsNc_BH = null;
+
+    public ?string $pPsNc_QL = null;
+
+    public ?string $pTKCP_BH_DU = null;
+
+    public ?string $pTKCP_QL_DU = null;
+
+    /** Tiêu đề báo cáo. */
+    public string $pTieu_de = 'BÁO CÁO CHI TIẾT LÃI LỖ THEO MẶT HÀNG';
+
+    protected function initialiseFilters(): void
+    {
+        $this->pNgay1 ??= now()->startOfMonth()->toDateString();
+        $this->pNgay2 ??= now()->endOfMonth()->toDateString();
+        $this->pTkCP_BH ??= '641';
+        $this->pTkCP_QL ??= '642';
+        $this->pMa_nt ??= 'VND';
+    }
     protected function spClass(): string
     {
         return AsSORptBCPT03::class;
@@ -94,7 +133,24 @@ class Sorptbcpt03062020 extends AbstractReport
             'pTra_lai' => $this->pTra_lai,
             'pMa_nt' => $this->pMa_nt,
             'pTkCP_BH' => $this->pTkCP_BH,
+            'pTkCP_QL' => $this->pTkCP_QL,
+            'pPsNc_BH' => $this->pPsNc_BH,
+            'pPsNc_QL' => $this->pPsNc_QL,
+            'pTKCP_BH_DU' => $this->pTKCP_BH_DU,
+            'pTKCP_QL_DU' => $this->pTKCP_QL_DU,
         ];
+    }
+
+    /**
+     * Gioi han 300 dong (nhat quan cac report khac).
+     */
+    public function submit(): void
+    {
+        parent::submit();
+
+        if (count($this->rows) > 300) {
+            $this->rows = array_slice($this->rows, 0, 300);
+        }
     }
 
     public function render(): View
