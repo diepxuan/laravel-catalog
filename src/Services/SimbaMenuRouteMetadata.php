@@ -607,6 +607,14 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/gl/rpt/glrptf5bctc02ct',
             'source_type' => self::TYPE_REPORT,
         ],
+
+        // Task 141: menu F5 `type=''` -> map thu cong (Gl\Rpt\Glrptf5ctgs03 —
+        // F5 So cai chung tu ghi so).
+        '02.80.41' => [
+            'route_name'  => 'gl.rpt.glrptf5ctgs03',
+            'url'         => '/simba/gl/rpt/glrptf5ctgs03',
+            'source_type' => self::TYPE_REPORT,
+        ],
     ];
     }
 
