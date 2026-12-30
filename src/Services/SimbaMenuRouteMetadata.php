@@ -503,6 +503,14 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/so/rpt/sorptlailohopdong',
             'source_type' => self::TYPE_REPORT,
         ],
+
+        // Task 496: menu F5 `type=''` -> map thu cong (So\Rpt\Sorptf5bcpt03 —
+        // F5 Bao cao chi tiet lai lo theo mat hang).
+        '06.80.17' => [
+            'route_name'  => 'so.rpt.sorptf5bcpt03',
+            'url'         => '/simba/so/rpt/sorptf5bcpt03',
+            'source_type' => self::TYPE_REPORT,
+        ],
     ];
     }
 

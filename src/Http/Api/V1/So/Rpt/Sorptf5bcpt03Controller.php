@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Diepxuan\Catalog\Http\Api\V1\So\Rpt;
+
+use Diepxuan\Catalog\Http\Resources\V1\So\Rpt\Sorptf5bcpt03Resource;
+use Diepxuan\Catalog\Queries\So\Rpt\Sorptf5bcpt03Query;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * API báo cáo `Sorptf5bcpt03` — READ-ONLY, đối xứng web `So\Rpt\Sorptf5bcpt03` (task 496).
+ *
+ * Endpoint: GET /api/v1/so/rpt/sorptf5bcpt03
+ */
+class Sorptf5bcpt03Controller
+{
+    private const PER_PAGE_DEFAULT = 50;
+    private const PER_PAGE_MAX = 200;
+
+    public function index(Request $request, Sorptf5bcpt03Query $query): JsonResponse
+    {
+        $request->validate([
+            'ngay1' => ['nullable', 'date'],
+            'ngay2' => ['nullable', 'date'],
+            'ma_kh' => ['nullable', 'string', 'max:100'],
+            'ma_nhkh' => ['nullable', 'string', 'max:100'],
+            'ma_vt' => ['nullable', 'string', 'max:100'],
+            'ma_nhvt' => ['nullable', 'string', 'max:100'],
+            'ma_kho' => ['nullable', 'string', 'max:100'],
+            'ma_bp' => ['nullable', 'string', 'max:100'],
+            'ma_nvkd' => ['nullable', 'string', 'max:100'],
+            'ma_hd' => ['nullable', 'string', 'max:100'],
+            'ma_nhhd' => ['nullable', 'string', 'max:100'],
+            'ma_plkh1' => ['nullable', 'string', 'max:100'],
+            'ma_plkh2' => ['nullable', 'string', 'max:100'],
+            'ma_plkh3' => ['nullable', 'string', 'max:100'],
+            'ma_plvt1' => ['nullable', 'string', 'max:100'],
+            'ma_plvt2' => ['nullable', 'string', 'max:100'],
+            'ma_plvt3' => ['nullable', 'string', 'max:100'],
+            'khuyen_mai' => ['nullable', 'string', 'max:100'],
+            'tra_ck' => ['nullable', 'string', 'max:100'],
+            'hang_ban' => ['nullable', 'string', 'max:100'],
+            'tra_lai' => ['nullable', 'string', 'max:100'],
+            'ma_nt' => ['nullable', 'string', 'max:100'],
+            'ma_cty' => ['nullable', 'string', 'max:3'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+        ]);
+
+        $page    = (int) ($request->query('page', 1));
+        $perPage = (int) ($request->query('per_page', self::PER_PAGE_DEFAULT));
+
+        $filters = $request->except(['page', 'per_page']);
+        $maCty   = isset($filters['ma_cty']) && \is_string($filters['ma_cty']) ? $filters['ma_cty'] : null;
+
+        $rows = $query->list($filters, $maCty);
+
+        $total  = $rows->count();
+        $offset = ($page - 1) * $perPage;
+        $paged  = $rows->slice($offset, $perPage)->values();
+
+        return response()->json([
+            'data'    => Sorptf5bcpt03Resource::collection($paged)->resolve($request),
+            'columns' => $query->columns($rows),
+            'meta'    => [
+                'total'        => $total,
+                'per_page'     => $perPage,
+                'current_page' => $page,
+                'last_page'    => (int) max(1, ceil($total / $perPage)),
+            ],
+        ]);
+    }
+}
