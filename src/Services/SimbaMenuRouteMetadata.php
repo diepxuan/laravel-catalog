@@ -62,6 +62,19 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/gl/rpt/glrptf5nkc07',
             'source_type' => self::TYPE_REPORT,
         ],
+        // Task 501: menu F5 `type=''` -> map thu cong (In\Rpt\Inrptf5cd01 —
+        // F5 The kho / So chi tiet vat tu in tat ca).
+        '14.80.08' => [
+            'route_name'  => 'in.rpt.inrptf5cd01',
+            'url'         => '/simba/in/rpt/inrptf5cd01',
+            'source_type' => self::TYPE_REPORT,
+        ],
+        // 14.80.09 dung cung SP asINRptF5CD01 -> route_name RIENG (tranh suffix).
+        '14.80.09' => [
+            'route_name'  => 'in.rpt.inrptf5cd01_148009',
+            'url'         => '/simba/in/rpt/inrptf5cd01148009',
+            'source_type' => self::TYPE_REPORT,
+        ],
         // Task 203: menu F5 `type=''` -> map thu cong (So\Rpt\Sorptf5th0 —
         // F5 Cac bao cao tong hop cua phan he ban hang).
         '06.80.14' => [
