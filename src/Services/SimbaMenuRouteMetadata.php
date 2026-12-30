@@ -62,6 +62,13 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/gl/rpt/glrptf5nkc07',
             'source_type' => self::TYPE_REPORT,
         ],
+        // Task 203: menu F5 `type=''` -> map thu cong (So\Rpt\Sorptf5th0 —
+        // F5 Cac bao cao tong hop cua phan he ban hang).
+        '06.80.14' => [
+            'route_name'  => 'so.rpt.sorptf5th0',
+            'url'         => '/simba/so/rpt/sorptf5th0',
+            'source_type' => self::TYPE_REPORT,
+        ],
         // Task 078: menu F5 `type=''` -> map thu cong (Po\Rpt\Porptf5th0 —
         // F5 Cac bao cao tong hop cho phan he mua hang).
         '10.80.05' => [
