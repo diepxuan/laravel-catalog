@@ -29,9 +29,13 @@
                 ma_vitri: field('ma_vitri'),
                 tk_vt: field('tk_vt'),
                 tk_dt: field('tk_dt'),
+                tk_dtnb: field('tk_dtnb'),
                 tk_gv: field('tk_gv'),
+                tk_tl: field('tk_tl'),
+                tk_ck: field('tk_ck'),
                 ton_kho: field('ton_kho'),
                 loai: field('loai'),
+                ten_loai: field('ten_loai'),
                 gia_ton: field('gia_ton'),
                 ksd: field('ksd'),
                 ma_thue: ds.maThue || '',
@@ -109,9 +113,13 @@
                     <th class="border-b border-gray-200 px-2 py-2 font-medium">Vị trí</th>
                     <th class="border-b border-gray-200 px-2 py-2 font-medium">TK VT</th>
                     <th class="border-b border-gray-200 px-2 py-2 font-medium">TK DT</th>
+                    <th class="border-b border-gray-200 px-2 py-2 font-medium">TK DTNB</th>
                     <th class="border-b border-gray-200 px-2 py-2 font-medium">TK GV</th>
+                    <th class="border-b border-gray-200 px-2 py-2 font-medium">TK TL</th>
+                    <th class="border-b border-gray-200 px-2 py-2 font-medium">TK CK</th>
                     <th class="border-b border-gray-200 px-2 py-2 text-center font-medium">Tồn</th>
                     <th class="border-b border-gray-200 px-2 py-2 font-medium">Loại</th>
+                    <th class="border-b border-gray-200 px-2 py-2 font-medium">Tên loại</th>
                     <th class="border-b border-gray-200 px-2 py-2 font-medium">Giá tồn</th>
                     <th class="border-b border-gray-200 px-2 py-2 text-center font-medium">KSD</th>
                     <th class="border-b border-gray-200 px-2 py-2 text-right font-medium">Thao tác</th>
@@ -150,9 +158,13 @@
                         <td data-field="ma_vitri" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['ma_vitri'] ?? '' }}</td>
                         <td data-field="tk_vt" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['tk_vt'] ?? '' }}</td>
                         <td data-field="tk_dt" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['tk_dt'] ?? '' }}</td>
+                        <td data-field="tk_dtnb" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['tk_dtnb'] ?? '' }}</td>
                         <td data-field="tk_gv" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['tk_gv'] ?? '' }}</td>
+                        <td data-field="tk_tl" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['tk_tl'] ?? '' }}</td>
+                        <td data-field="tk_ck" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['tk_ck'] ?? '' }}</td>
                         <td data-field="ton_kho" class="px-2 py-2 text-center">{{ (int) ($row['ton_kho'] ?? 0) ? 'Có' : 'Không' }}</td>
                         <td data-field="loai" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['loai'] ?? '' }}</td>
+                        <td data-field="ten_loai" class="whitespace-nowrap px-2 py-2">{{ $row['ten_loai'] ?? '' }}</td>
                         <td data-field="gia_ton" class="whitespace-nowrap px-2 py-2 font-mono">{{ $row['gia_ton'] ?? '' }}</td>
                         <td data-field="ksd" class="px-2 py-2 text-center">{{ (int) ($row['ksd'] ?? 0) ? 'Có' : '' }}</td>
                         <td class="whitespace-nowrap px-2 py-2 text-right" wire:click.stop>
@@ -172,7 +184,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="15" class="px-3 py-8 text-center text-sm text-gray-500">Không có vật tư phù hợp.</td>
+                        <td colspan="19" class="px-3 py-8 text-center text-sm text-gray-500">Không có vật tư phù hợp.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -213,6 +225,7 @@
                 'tk_gv' => 'TK GV',
                 'ton_kho' => 'Tồn',
                 'loai' => 'Loại',
+                'ten_loai' => 'Tên loại',
                 'gia_ton' => 'Giá tồn',
                 'ksd' => 'KSD',
                 'ma_thue' => 'Mã thuế',
