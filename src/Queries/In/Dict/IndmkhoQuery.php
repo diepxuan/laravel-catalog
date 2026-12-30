@@ -14,7 +14,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\In\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsINDelDMKHO;
 use Diepxuan\Simba\StoredProcedures\AsINGetDMKHO;
+use Diepxuan\Simba\StoredProcedures\AsINInsDMKHO;
+use Diepxuan\Simba\StoredProcedures\AsINUpdDMKHO;
 use Illuminate\Support\Collection;
 
 /**
@@ -97,5 +100,95 @@ final class IndmkhoQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? $row->{ucfirst($key)} ?? null;
+    }
+
+    /**
+     * Tạo kho (asINInsDMKHO) — task 579.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_kho:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $maKho = strtoupper(trim((string) ($data['ma_kho'] ?? '')));
+        if ('' === $maKho) {
+            throw new \InvalidArgumentException('Thiếu `ma_kho` khi tạo kho.');
+        }
+
+        return $this->persist(AsINInsDMKHO::class, $maKho, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật kho (asINUpdDMKHO) — task 579.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_kho:string,ret:int}
+     */
+    public function update(string $maKho, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $maKho = strtoupper(trim($maKho));
+        if ('' === $maKho) {
+            throw new \InvalidArgumentException('Thiếu `ma_kho` khi cập nhật kho.');
+        }
+
+        return $this->persist(AsINUpdDMKHO::class, $maKho, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá kho (asINDelDMKHO) — task 579.
+     */
+    public function delete(string $maKho, ?string $maCty = null): bool
+    {
+        $maKho = strtoupper(trim($maKho));
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsINDelDMKHO::call([
+            'pMa_cty' => $companyCode,
+            'pMa_kho' => $maKho,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá kho '{$maKho}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_kho:string,ret:int}
+     */
+    private function persist(string $spClass, string $maKho, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = $spClass::call([
+            'pMa_cty'    => $companyCode,
+            'pMa_kho'    => $maKho,
+            'pTen_kho'   => trim((string) ($data['ten_kho'] ?? '')),
+            'pKho_dl'    => (bool) ($data['kho_dl'] ?? false),
+            'pTk_dl'     => trim((string) ($data['tk_dl'] ?? '')),
+            'pStt_ntxt'  => (int) ($data['stt_ntxt'] ?? 0),
+            'pDia_chi'   => trim((string) ($data['dia_chi'] ?? '')),
+            'pNguoi_lh'  => trim((string) ($data['nguoi_lh'] ?? '')),
+            'pTel'       => trim((string) ($data['tel'] ?? '')),
+            'pFax'       => trim((string) ($data['fax'] ?? '')),
+            'pEmail'     => trim((string) ($data['email'] ?? '')),
+            'pKsd'       => (bool) ($data['ksd'] ?? true),
+            'pLUser'     => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_kho' => $maKho, 'ret' => (int) $ret];
     }
 }
