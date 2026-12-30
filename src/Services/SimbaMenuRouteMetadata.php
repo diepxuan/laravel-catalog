@@ -511,6 +511,14 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/so/rpt/sorptf5bcpt03',
             'source_type' => self::TYPE_REPORT,
         ],
+
+        // Task 495: menu F5 `type=''` -> map thu cong (Po\Rpt\Porptf5th02 —
+        // F5 Tong hop mua hang theo ky).
+        '10.80.08' => [
+            'route_name'  => 'po.rpt.porptf5th02',
+            'url'         => '/simba/po/rpt/porptf5th02',
+            'source_type' => self::TYPE_REPORT,
+        ],
     ];
     }
 
