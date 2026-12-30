@@ -464,7 +464,14 @@ final class SimbaMenuRouteMetadata
     {
         return [
             'name' => $menu->getDisplayName(),
-        ];
+            // Task 500: menu F5 `type=''` -> map thu cong (In\Rpt\Inrptf5cd05 —
+        // F5 Bao cao ton kho cuoi ky theo chi tieu).
+        '14.80.23' => [
+            'route_name'  => 'in.rpt.inrptf5cd05',
+            'url'         => '/simba/in/rpt/inrptf5cd05',
+            'source_type' => self::TYPE_REPORT,
+        ],
+    ];
     }
 
     private function hasCallableMetadata(SysMenu $menu): bool
