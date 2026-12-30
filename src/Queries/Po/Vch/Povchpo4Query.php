@@ -205,4 +205,225 @@ class Povchpo4Query
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
     }
+
+    /**
+     * @return list<string>
+     */
+    public function columns(Collection $rows): array
+    {
+        $first = $rows->first();
+
+        return null === $first ? [] : array_keys(\is_array($first) ? $first : get_object_vars($first));
+    }
+
+    /**
+     * Xoá chi tiết phiếu (asPODelCT4) — task 585.
+     */
+    public function deleteDetails(string $sttRec, ?string $maCty = null): bool
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        AsPODelCT4::call(['pMa_cty' => $companyCode, 'pStt_rec' => trim($sttRec)]);
+
+        return true;
+    }
+
+    /**
+     * Chèn 1 dòng chi tiết PO4 (asPOInsCT4, có cột chi phí cp) — task 585.
+     *
+     * @param array<string, mixed> $row
+     */
+    public function insertDetail(string $sttRec, int $index, array $row, ?string $maCty = null): bool
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $maVt = trim((string) ($row['ma_vt'] ?? ''));
+        if ('' === $maVt) {
+            return false;
+        }
+
+        $soLuong = (float) ($row['so_luong'] ?? 0);
+        $gia = (float) ($row['gia'] ?? 0);
+        $tien = $soLuong * $gia;
+        $cpRow = (float) ($row['cp'] ?? 0);
+        $ts = (float) ($row['ts_gtgt'] ?? 0);
+        $thue = ($tien + $cpRow) * $ts / 100;
+        $maNt = trim((string) ($row['ma_nt'] ?? '')) !== '' ? trim((string) $row['ma_nt']) : 'VND';
+
+        $ret = $this->retOf(AsPOInsCT4::call([
+            'pMa_cty'       => $companyCode,
+            'pStt_rec'      => trim($sttRec),
+            'pStt_rec0'     => sprintf('%03d', $index + 1),
+            'pStt_rec_hd'   => '',
+            'pStt_rec0_hd'  => '',
+            'pStt_rec_pn'   => '',
+            'pStt_rec0_pn'  => '',
+            'pStt_rec_dh'   => '',
+            'pStt_rec0_dh'  => '',
+            'pStt_rec_pdn'  => '',
+            'pStt_rec0_pdn' => '',
+            'pSo_hd'        => '',
+            'pSo_pn'        => trim((string) ($row['so_pn'] ?? '')),
+            'pSo_dh'        => '',
+            'pSo_pdn'       => '',
+            'pMa_vt'        => $maVt,
+            'pTen_vt'       => trim((string) ($row['ten_vt'] ?? '')),
+            'pTk_vt'        => '',
+            'pTk_thue'      => '',
+            'pSo_luong'     => $soLuong,
+            'pDvt'          => trim((string) ($row['dvt'] ?? '')),
+            'pSo_luong_qd'  => $soLuong,
+            'pMa_nt'        => $maNt,
+            'pTien_nt0'     => $tien,
+            'pTien0'        => $tien,
+            'pCp_nt'        => $cpRow,
+            'pCp'           => $cpRow,
+            'pTs_gtgt'      => $ts,
+            'pThue_gtgt_nt' => $thue,
+            'pThue_gtgt'    => $thue,
+            'pTt_nt'        => $tien + $cpRow + $thue,
+            'pTt'           => $tien + $cpRow + $thue,
+            'pMa_kho'       => trim((string) ($row['ma_kho'] ?? '')),
+            'pMa_vitri'     => '',
+            'pMa_lo'        => trim((string) ($row['ma_lo'] ?? '')),
+            'pMa_bp'        => trim((string) ($row['ma_bp'] ?? '')),
+            'pMa_hd'        => trim((string) ($row['ma_hd'] ?? '')),
+            'pMa_phi'       => trim((string) ($row['ma_phi'] ?? '')),
+            'pMa_spct'      => trim((string) ($row['ma_spct'] ?? '')),
+        ]));
+
+        if (0 !== $ret) {
+            throw new \RuntimeException('Lỗi lưu chi tiết PO4 dòng '.($index + 1)." (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * Lưu phiếu PO4 (tạo/sửa) header + chi tiết — task 585.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,stt_rec:string,ret:int}
+     */
+    public function saveHeader(array $data, ?string $sttRec = null, ?string $maCty = null, string $user = ''): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $maKh = trim((string) ($data['ma_kh'] ?? ''));
+        if ('' === $maKh) {
+            throw new \InvalidArgumentException('Thiếu `ma_kh`.');
+        }
+        $ngayCt = trim((string) ($data['ngay_ct'] ?? ''));
+        if ('' === $ngayCt) {
+            throw new \InvalidArgumentException('Thiếu `ngay_ct`.');
+        }
+
+        if (null === $sttRec || '' === $sttRec) {
+            $stt = AsGetSttRec::call(['pMa_cty' => $companyCode, 'pMa_ct' => self::MA_CT]);
+            $first = $stt->first();
+            $sttRec = (string) (is_array($first) ? ($first['pStt_rec'] ?? '') : ($first->pStt_rec ?? ''));
+            if ('' === $sttRec) {
+                throw new \RuntimeException('Không sinh được stt_rec cho PO4.');
+            }
+            $isEdit = false;
+        } else {
+            $isEdit = true;
+        }
+
+        $payload = [
+            'pMa_cty'      => $companyCode,
+            'pStt_rec'     => $sttRec,
+            'pMa_ct'       => self::MA_CT,
+            'pMa_kh'       => $maKh,
+            'pDia_chi'     => trim((string) ($data['dia_chi'] ?? '')),
+            'pNguoi_gd'    => trim((string) ($data['nguoi_gd'] ?? '')),
+            'pMa_httt'     => trim((string) ($data['ma_httt'] ?? '')),
+            'pTk_pt'       => trim((string) ($data['tk_pt'] ?? '')),
+            'pDien_giai'   => trim((string) ($data['dien_giai'] ?? '')),
+            'pSo_seri'     => '',
+            'pSo_ct'       => trim((string) ($data['so_ct'] ?? '')),
+            'pNgay_ct'     => $ngayCt,
+            'pNgay_lct'    => trim((string) ($data['ngay_lct'] ?? '')) !== '' ? $data['ngay_lct'] : $ngayCt,
+            'pSua_tt'       => false,
+            'pMa_tt_po'    => trim((string) ($data['ma_tt_po'] ?? '')),
+            'pHan_ck'      => 0,
+            'pTl_ck'       => 0,
+            'pHan_tt'      => 0,
+            'pLs_qh'       => 0,
+            'pMa_nt'       => trim((string) ($data['ma_nt'] ?? '')) !== '' ? trim((string) $data['ma_nt']) : 'VND',
+            'pTy_gia'      => ((float) ($data['ty_gia'] ?? 0)) > 0 ? (float) $data['ty_gia'] : 1,
+            'pT_tien_nt0'  => 0,
+            'pT_tien0'     => 0,
+            'pT_cp_nt'     => (float) ($data['t_cp'] ?? 0),
+            'pT_cp'        => (float) ($data['t_cp'] ?? 0),
+            'pT_thue_nt'   => (float) ($data['t_thue'] ?? 0),
+            'pT_thue'      => (float) ($data['t_thue'] ?? 0),
+            'pT_tt'        => (float) ($data['t_tt'] ?? 0),
+            'pT_tt_nt'     => (float) ($data['t_tt'] ?? 0),
+            'pT_so_luong'  => (float) ($data['t_so_luong'] ?? 0),
+            'pPost2gl'     => false,
+            'pTrang_thai'  => '0',
+            'pKht_tain'    => false,
+            'pLUser'       => $user,
+        ];
+
+        DB::beginTransaction();
+        try {
+            $class = $isEdit ? AsPOUpdPH4::class : AsPOInsPH4::class;
+            $ret = $this->retOf($class::call($payload));
+            if (0 !== $ret) {
+                throw new \RuntimeException("Lỗi lưu header PO4 (pRet={$ret}).");
+            }
+
+            $this->deleteDetails($sttRec, $maCty);
+
+            $details = $data['details'] ?? [];
+            if (\is_array($details)) {
+                foreach (array_values($details) as $i => $row) {
+                    $this->insertDetail($sttRec, $i, $row, $maCty);
+                }
+            }
+
+            DB::commit();
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return ['ok' => true, 'stt_rec' => $sttRec, 'ret' => 0];
+    }
+
+    /**
+     * Xoá phiếu PO4 (asPODelPH4) — task 585.
+     */
+    public function delete(string $sttRec, ?string $maCty = null, string $user = ''): bool
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $ret = $this->retOf(AsPODelPH4::call([
+            'pMa_cty'  => $companyCode,
+            'pStt_rec' => trim($sttRec),
+            'pLUser'   => $user,
+        ]));
+        if (0 !== $ret) {
+            throw new \InvalidArgumentException("Không thể xoá phiếu PO4 '{$sttRec}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    private function retOf(mixed $res): int
+    {
+        $first = \is_object($res) && method_exists($res, 'first') ? $res->first() : $res;
+        if (\is_array($first)) {
+            return (int) ($first['pRet'] ?? $first['PRet'] ?? 0);
+        }
+
+        return (int) (is_object($first) ? ($first->pRet ?? 0) : 0);
+    }
 }
