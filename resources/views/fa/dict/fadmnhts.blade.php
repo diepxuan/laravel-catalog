@@ -1,3 +1,8 @@
+{{-- FADMNHTS — Nhóm tài sản (task 132 + 576). Menu 20.90.11.
+     DLL frmFADMNHTS : frmDMComplexView — ẩn cmdChgCode/cmdSearch/cmdPrint →
+     Mới · Sửa · Xoá (KHÔNG Đổi mã, KHÔNG In). frmFADMNHTSEdit: ma_nhts ReadOnly,
+     loai_nh Disabled khi Sửa (khoá 3 cột ma_cty+ma_nhts+loai_nh).
+     SP asFAGetDMNHTS / asFAInsDMNHTS / asFAUpdDMNHTS / asFADelDMNHTS. --}}
 <div class="fa-dmnhts-container w-full">
     <x-head-title>{{ 'Nhóm tài sản - Tài sản' }}</x-head-title>
     <x-slot name="header">
@@ -7,11 +12,22 @@
         </div>
     </x-slot>
 
-    <div class="mt-4 flex items-center gap-4">
+    <div class="mt-4 flex flex-wrap items-center gap-3">
         <input type="text" wire:model.live.debounce.300ms="search" placeholder="Tìm theo mã, tên nhóm tài sản..."
-            class="w-full max-w-md rounded-md border-gray-300 py-2 pl-3 pr-10 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" />
+            class="w-full max-w-md rounded-md border-gray-300 py-2 pl-3 pr-10 text-sm shadow-sm" />
         <span class="text-xs text-gray-500">{{ $total }} kết quả</span>
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+            <button type="button" wire:click="openCreate"
+                class="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700">Mới</button>
+        </div>
     </div>
+
+    @if ($statusMessage)
+        <div class="mt-3 rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">{{ $statusMessage }}</div>
+    @endif
+    @if ($errorMessage)
+        <div class="mt-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ $errorMessage }}</div>
+    @endif
 
     <div class="mt-4 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
         <table class="w-full text-sm">
@@ -22,6 +38,11 @@
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Tên nhóm tài sản</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Loại nhóm</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-center font-medium text-gray-500">KSD</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Ngày tạo</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Người tạo</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Ngày sửa cuối</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Người sửa cuối</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500"></th>
                 </tr>
             </thead>
             <tbody>
@@ -32,11 +53,74 @@
                         <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $item->ten_nhts }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->loai_nh }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-center">{{ $item->ksd ? 'x' : '' }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->cdate ? \Illuminate\Support\Carbon::parse($item->cdate)->format('d/m/Y') : '' }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->cuser }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->ldate ? \Illuminate\Support\Carbon::parse($item->ldate)->format('d/m/Y') : '' }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->luser }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right">
+                            <div class="inline-flex gap-1">
+                                <button type="button" wire:click="openEdit('{{ $item->ma_nhts }}','{{ $item->loai_nh }}')"
+                                    class="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-50">Sửa</button>
+                                <button type="button" wire:click="confirmDelete('{{ $item->ma_nhts }}','{{ $item->loai_nh }}')"
+                                    class="rounded border border-red-300 px-2 py-1 text-xs text-red-700 hover:bg-red-50">Xoá</button>
+                            </div>
+                        </td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-3 py-8 text-center text-gray-500">Không tìm thấy nhóm tài sản nào.</td></tr>
+                    <tr><td colspan="10" class="px-3 py-8 text-center text-gray-500">Không tìm thấy nhóm tài sản nào.</td></tr>
                 @endforelse
             </tbody>
         </table>
     </div>
+
+    @if ($showForm)
+        <div class="mt-4 max-w-2xl rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <h3 class="text-base font-semibold text-gray-900">{{ $isEditing ? 'Nhóm tài sản [Sửa]' : 'Nhóm tài sản [Mới]' }}</h3>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                <label class="block text-sm">
+                    <span class="text-gray-600">Mã nhóm TS</span>
+                    <input type="text" wire:model="form.ma_nhts" @disabled($isEditing)
+                        class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm" />
+                    @error('form.ma_nhts') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                </label>
+                <label class="block text-sm">
+                    <span class="text-gray-600">Loại nhóm</span>
+                    <select wire:model="form.loai_nh" @disabled($isEditing)
+                        class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                    </select>
+                    @error('form.loai_nh') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                </label>
+                <label class="block text-sm sm:col-span-2">
+                    <span class="text-gray-600">Tên nhóm tài sản</span>
+                    <input type="text" wire:model="form.ten_nhts"
+                        class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm" />
+                    @error('form.ten_nhts') <span class="mt-1 block text-xs text-red-600">{{ $message }}</span> @enderror
+                </label>
+                <label class="inline-flex items-center text-sm text-gray-700 sm:col-span-2">
+                    <input type="checkbox" wire:model="form.ksd" class="rounded border-gray-300" />
+                    <span class="pl-2">Không sử dụng</span>
+                </label>
+            </div>
+            <div class="mt-4 flex gap-2 border-t border-gray-100 pt-3">
+                <button type="button" wire:click="save"
+                    class="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700">Nhận</button>
+                <button type="button" wire:click="cancelForm"
+                    class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Huỷ bỏ</button>
+            </div>
+        </div>
+    @endif
+
+    @if ($showDeleteConfirm)
+        <div class="mt-4 max-w-xl rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <p>Xóa nhóm tài sản <strong>{{ $deleteRow['ma_nhts'] ?? '' }}</strong> (loại {{ $deleteRow['loai_nh'] ?? '' }})?</p>
+            <div class="mt-3 flex gap-2">
+                <button type="button" wire:click="deleteItem"
+                    class="rounded-md bg-red-600 px-3 py-2 text-sm font-medium text-white hover:bg-red-700">Xoá</button>
+                <button type="button" wire:click="cancelDelete"
+                    class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Huỷ bỏ</button>
+            </div>
+        </div>
+    @endif
 </div>
