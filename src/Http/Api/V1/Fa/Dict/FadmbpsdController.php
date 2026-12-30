@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
  * Endpoint:
  * - GET /api/v1/fa/dict/fadmbpsd   danh sách
  */
-final class FadmbpsdController
+class FadmbpsdController
 {
     /**
      * GET /api/v1/fa/dict/fadmbpsd
@@ -62,5 +62,70 @@ final class FadmbpsdController
         }
 
         return new FadmbpsdResource($row);
+    }
+
+    /**
+     * POST /api/v1/fa/dict/fadmbpsd — tạo bộ phận SD (task 571).
+     */
+    public function store(Request $request, FadmbpsdQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ma_bpsd'  => ['required', 'string', 'max:20'],
+            'ten_bpsd' => ['required', 'string', 'max:255'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo '{$result['ma_bpsd']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo '{$result['ma_bpsd']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/fa/dict/fadmbpsd/{ma_bpsd} — cập nhật (task 571).
+     */
+    public function update(Request $request, string $ma_bpsd, FadmbpsdQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_bpsd' => ['required', 'string', 'max:255'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($ma_bpsd, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_bpsd']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật '{$result['ma_bpsd']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/fa/dict/fadmbpsd/{ma_bpsd} — xoá (task 571).
+     */
+    public function destroy(string $ma_bpsd, Request $request, FadmbpsdQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($ma_bpsd, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá '{$ma_bpsd}'."]);
     }
 }
