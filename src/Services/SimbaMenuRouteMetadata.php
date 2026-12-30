@@ -599,6 +599,14 @@ final class SimbaMenuRouteMetadata
             'url'         => '/simba/gl/rpt/glrptf5bctc02',
             'source_type' => self::TYPE_REPORT,
         ],
+
+        // Task 309: menu F5 `type=''` -> map thu cong (Gl\Rpt\Glrptf5bctc02ct —
+        // F5 Bang can doi ke toan / So chi tiet chu T mot tai khoan).
+        '02.80.14' => [
+            'route_name'  => 'gl.rpt.glrptf5bctc02ct',
+            'url'         => '/simba/gl/rpt/glrptf5bctc02ct',
+            'source_type' => self::TYPE_REPORT,
+        ],
     ];
     }
 
