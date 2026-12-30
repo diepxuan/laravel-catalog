@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Diepxuan\Catalog\Http\Resources\V1\Po\Rpt;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * Shape JSON cho một dòng báo cáo `Porptf5th0` — cột động từ SP (pass-through).
+ */
+final class Porptf5th0Resource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        $row = $this->resource;
+
+        if (\is_array($row)) {
+            return $row;
+        }
+
+        return get_object_vars($row);
+    }
+}
