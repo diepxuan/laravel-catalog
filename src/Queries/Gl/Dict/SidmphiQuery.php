@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\Gl\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsSIDelDMPHI;
 use Diepxuan\Simba\StoredProcedures\AsSIGetDMPHI;
+use Diepxuan\Simba\StoredProcedures\AsSIInsDMPHI;
+use Diepxuan\Simba\StoredProcedures\AsSIUpdDMPHI;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,7 +43,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asSIGetDMPHI` (pMa_cty, pMa_phi, pStruct).
  */
-final class SidmphiQuery
+class SidmphiQuery
 {
     use ResolvesCompany;
 
@@ -90,5 +93,83 @@ final class SidmphiQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Tạo khoản mục phí (asSIInsDMPHI) — task 541.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_phi:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim((string) ($data['ma_phi'] ?? '')));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_phi`.');
+        }
+
+        return $this->persist(AsSIInsDMPHI::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật khoản mục phí (asSIUpdDMPHI) — task 541.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_phi:string,ret:int}
+     */
+    public function update(string $maPhi, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim($maPhi));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_phi`.');
+        }
+
+        return $this->persist(AsSIUpdDMPHI::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá khoản mục phí (asSIDelDMPHI) — task 541.
+     */
+    public function delete(string $maPhi, ?string $maCty = null): bool
+    {
+        $ma = strtoupper(trim($maPhi));
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsSIDelDMPHI::call(['pMa_cty' => $companyCode, 'pMa_phi' => $ma]);
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá khoản mục phí '{$ma}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_phi:string,ret:int}
+     */
+    private function persist(string $spClass, string $ma, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = $spClass::call([
+            'pMa_cty'  => $companyCode,
+            'pMa_phi'  => $ma,
+            'pTen_phi' => trim((string) ($data['ten_phi'] ?? '')),
+            'pKsd'     => (bool) ($data['ksd'] ?? true),
+            'pLUser'   => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_phi' => $ma, 'ret' => (int) $ret];
     }
 }
