@@ -80,4 +80,51 @@ class SidmctController
 
         return new SidmctResource($row);
     }
+
+    /**
+     * PUT /api/v1/si/vch/sidmct/{ma_ct} — cập nhật khai báo CT (task 557, edit-only).
+     */
+    public function update(Request $request, string $maCt, SidmctQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_ct'             => ['required', 'string', 'max:255'],
+            'phan_he'            => ['nullable', 'string', 'max:20'],
+            'ma_ct_me'           => ['nullable', 'string', 'max:20'],
+            'tk_no'              => ['nullable', 'string', 'max:20'],
+            'tk_co'              => ['nullable', 'string', 'max:20'],
+            'ma_nt'              => ['nullable', 'string', 'max:10'],
+            'so_lien'            => ['nullable', 'integer'],
+            'stt_nkc'            => ['nullable', 'integer'],
+            'stt_ntxt'           => ['nullable', 'integer'],
+            'ct_dc'              => ['nullable', 'boolean'],
+            'loc_nsd'            => ['nullable', 'boolean'],
+            'vv'                 => ['nullable', 'boolean'],
+            'spct'               => ['nullable', 'boolean'],
+            'phi'                => ['nullable', 'boolean'],
+            'bp'                 => ['nullable', 'boolean'],
+            'lo'                 => ['nullable', 'boolean'],
+            'sp_post'            => ['nullable', 'string', 'max:50'],
+            'sp_process'         => ['nullable', 'string', 'max:50'],
+            'ph'                 => ['nullable', 'string', 'max:50'],
+            'sd'                 => ['nullable', 'boolean'],
+            'nxt'                => ['nullable', 'string', 'max:50'],
+            'menuid'             => ['nullable', 'string', 'max:50'],
+            'vn_prefix'          => ['nullable', 'string', 'max:20'],
+            'vn_sequence'        => ['nullable', 'integer'],
+            'vn_postfix'         => ['nullable', 'string', 'max:20'],
+            'vn_pattern'         => ['nullable', 'string', 'max:50'],
+            'vn_width'           => ['nullable', 'integer'],
+            'kieu_trung_so_ct'   => ['nullable', 'integer'],
+            'language'           => ['nullable', 'string', 'max:10'],
+            'ma_cty'             => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($maCt, $data, $data['ma_cty'] ?? null);
+        } catch (\Throwable $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật khai báo chứng từ '{$result['ma_ct']}'."]);
+    }
 }

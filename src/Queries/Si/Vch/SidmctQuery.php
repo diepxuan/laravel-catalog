@@ -14,6 +14,7 @@ namespace Diepxuan\Catalog\Queries\Si\Vch;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
 use Diepxuan\Simba\StoredProcedures\AsSIGetDMCT;
+use Diepxuan\Simba\StoredProcedures\AsSIUpdDMCT;
 use Illuminate\Support\Collection;
 
 /**
@@ -38,7 +39,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asSIGetDMCT` (pMa_cty, pMa_ct, pPhan_he, pLanguage, pStruct).
  */
-final class SidmctQuery
+class SidmctQuery
 {
     use ResolvesCompany;
 
@@ -93,5 +94,64 @@ final class SidmctQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Cập nhật khai báo chứng từ (asSIUpdDMCT) — task 557 (edit-only, web chỉ Sửa).
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_ct:string,ret:int}
+     */
+    public function update(string $maCt, array $data, ?string $maCty = null): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $ma = strtoupper(trim($maCt));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_ct`.');
+        }
+
+        $res = AsSIUpdDMCT::call([
+            'pMa_cty'            => $companyCode,
+            'pMa_ct'             => $ma,
+            'pPhan_he'           => trim((string) ($data['phan_he'] ?? '')),
+            'pMa_ct_me'          => trim((string) ($data['ma_ct_me'] ?? '')),
+            'pTen_ct'            => trim((string) ($data['ten_ct'] ?? '')),
+            'pTk_no'             => trim((string) ($data['tk_no'] ?? '')),
+            'pTk_co'             => trim((string) ($data['tk_co'] ?? '')),
+            'pMa_nt'             => trim((string) ($data['ma_nt'] ?? '')),
+            'pSo_lien'           => (int) ($data['so_lien'] ?? 0),
+            'pStt_nkc'           => (int) ($data['stt_nkc'] ?? 0),
+            'pStt_ntxt'          => (int) ($data['stt_ntxt'] ?? 0),
+            'pCt_dc'             => (bool) ($data['ct_dc'] ?? false),
+            'pLoc_nsd'           => (bool) ($data['loc_nsd'] ?? false),
+            'pVv'                => (bool) ($data['vv'] ?? false),
+            'pSpct'              => (bool) ($data['spct'] ?? false),
+            'pPhi'               => (bool) ($data['phi'] ?? false),
+            'pBp'                => (bool) ($data['bp'] ?? false),
+            'pLo'                => (bool) ($data['lo'] ?? false),
+            'pSp_post'           => trim((string) ($data['sp_post'] ?? '')),
+            'pSp_process'        => trim((string) ($data['sp_process'] ?? '')),
+            'pPh'                => trim((string) ($data['ph'] ?? '')),
+            'pSd'                => (bool) ($data['sd'] ?? false),
+            'pNxt'               => trim((string) ($data['nxt'] ?? '')),
+            'pMenuid'            => trim((string) ($data['menuid'] ?? '')),
+            'pVn_prefix'         => trim((string) ($data['vn_prefix'] ?? '')),
+            'pVn_sequence'       => (int) ($data['vn_sequence'] ?? 0),
+            'pVn_postfix'        => trim((string) ($data['vn_postfix'] ?? '')),
+            'pVn_pattern'        => trim((string) ($data['vn_pattern'] ?? '')),
+            'pVn_width'          => (int) ($data['vn_width'] ?? 0),
+            'pKieu_trung_so_ct'  => (int) ($data['kieu_trung_so_ct'] ?? 0),
+            'pLanguage'          => trim((string) ($data['language'] ?? 'vi-VN')) ?: 'vi-VN',
+        ]);
+        $first = \is_object($res) && method_exists($res, 'first') ? $res->first() : $res;
+        $ret = \is_array($first) ? (int) ($first['pRet'] ?? 0) : (int) (is_object($first) ? ($first->pRet ?? 0) : 0);
+        if (0 !== $ret) {
+            throw new \InvalidArgumentException("Không thể cập nhật khai báo chứng từ '{$ma}' (pRet={$ret}).");
+        }
+
+        return ['ok' => true, 'ma_ct' => $ma, 'ret' => 0];
     }
 }
