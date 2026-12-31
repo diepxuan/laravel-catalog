@@ -79,4 +79,73 @@ class SidmbpController
 
         return new SidmbpResource($row);
     }
+
+    /**
+     * POST /api/v1/so/dict/sidmbp — tạo bộ phận (task 536).
+     */
+    public function store(Request $request, SidmbpQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo '{$result['ma_bp']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo bộ phận '{$result['ma_bp']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/so/dict/sidmbp/{ma_bp} — cập nhật (task 536).
+     */
+    public function update(Request $request, string $maBp, SidmbpQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->update($maBp, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_bp']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật bộ phận '{$result['ma_bp']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/so/dict/sidmbp/{ma_bp} — xoá (task 536).
+     */
+    public function destroy(string $maBp, Request $request, SidmbpQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maBp, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá bộ phận '{$maBp}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_bp'  => ['required', 'string', 'max:20'],
+            'ten_bp' => ['required', 'string', 'max:255'],
+            'ksd'    => ['nullable', 'boolean'],
+            'ma_cty' => ['nullable', 'string', 'max:3'],
+        ]);
+    }
 }
