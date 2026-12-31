@@ -14,6 +14,9 @@
                 class="mt-1 w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-sm shadow-sm" />
         </div>
         <span class="ml-auto text-xs text-gray-500">{{ $total }} kết quả</span>
+        <button type="button"
+            class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            onclick="window.print()">In</button>
     </div>
 
     @if ($errorMessage)
@@ -26,11 +29,15 @@
                 <tr>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">#</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Mã SPCT</th>
-                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Tên sản phẩm / công trình</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Tên SPCT</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">ĐVT</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Mã nhóm</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Tên nhóm</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-center font-medium text-gray-500">SP</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Ngày tạo</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Người tạo</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Ngày sửa cuối</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Người sửa cuối</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,9 +50,13 @@
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $item->ma_nhspct }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->ten_nhspct }}</td>
                         <td class="border-b border-gray-100 px-3 py-2 text-center">{{ $item->san_pham }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->cdate ? \Illuminate\Support\Carbon::parse($item->cdate)->format('d/m/Y') : '' }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->cuser }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->ldate ? \Illuminate\Support\Carbon::parse($item->ldate)->format('d/m/Y') : '' }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->luser }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-3 py-8 text-center text-gray-500">Không tìm thấy sản phẩm / công trình nào.</td></tr>
+                    <tr><td colspan="11" class="px-3 py-8 text-center text-gray-500">Không tìm thấy sản phẩm / công trình nào.</td></tr>
                 @endforelse
             </tbody>
         </table>

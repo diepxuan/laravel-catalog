@@ -58,6 +58,10 @@ class Codmspct extends Component
             'ten_nhspct' => $item->ten_nhspct ?? '',
             'san_pham' => $item->san_pham ?? '',
             'ksd' => (bool) ($item->ksd ?? false),
+            'cdate' => $item->cdate ?? null,
+            'cuser' => $item->cuser ?? '',
+            'ldate' => $item->ldate ?? null,
+            'luser' => $item->luser ?? '',
         ]);
 
         return view('catalog::co.dict.codmspct', [

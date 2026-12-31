@@ -47,6 +47,12 @@ final class CodmspctResource extends JsonResource
 
             'ghi_chu' => $this->str('ghi_chu'),
             'ksd'     => $this->bool('ksd'),
+
+            // 4 cột audit bổ sung theo ảnh SimbaERP (task 545).
+            'cdate' => $this->date('cdate'),
+            'cuser' => $this->str('cuser'),
+            'ldate' => $this->date('ldate'),
+            'luser' => $this->str('luser'),
         ];
     }
 
