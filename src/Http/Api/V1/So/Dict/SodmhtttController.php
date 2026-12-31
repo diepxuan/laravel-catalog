@@ -77,6 +77,86 @@ class SodmhtttController
         return new SodmhtttResource($row);
     }
 
+
+    /**
+     * POST /api/v1/{so,po}/dict/{so,po}dmhttt — tạo HTTT (task 554).
+     */
+    public function store(Request $request, SodmhtttQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, $this->moduleId(), (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo HTTT '{$result['ma_httt']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo HTTT '{$result['ma_httt']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/{so,po}/dict/{so,po}dmhttt/{ma_httt} — cập nhật (task 554).
+     */
+    public function update(Request $request, string $maHttt, SodmhtttQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->update($maHttt, $data, $data['ma_cty'] ?? null, $this->moduleId(), (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_httt']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật HTTT '{$result['ma_httt']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/{so,po}/dict/{so,po}dmhttt/{ma_httt} — xoá (task 554).
+     */
+    public function destroy(string $maHttt, Request $request, SodmhtttQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maHttt, \is_string($maCty) ? $maCty : null, $this->moduleId());
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá HTTT '{$maHttt}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_httt'            => ['required', 'string', 'max:20'],
+            'ten_httt'           => ['required', 'string', 'max:255'],
+            'tk'                 => ['nullable', 'string', 'max:20'],
+            'tk_thue_gtgt_mua'   => ['nullable', 'string', 'max:20'],
+            'tk_thue_gtgt_ban'   => ['nullable', 'string', 'max:20'],
+            'tk_thue_nk'         => ['nullable', 'string', 'max:20'],
+            'tk_thue_xk'         => ['nullable', 'string', 'max:20'],
+            'tk_gtgt_nk_no'      => ['nullable', 'string', 'max:20'],
+            'tk_gtgt_nk_co'      => ['nullable', 'string', 'max:20'],
+            'tk_thue_gtgt_xk'    => ['nullable', 'string', 'max:20'],
+            'tk_thue_ttdb'       => ['nullable', 'string', 'max:20'],
+            'tk_ck'              => ['nullable', 'string', 'max:20'],
+            'ksd'                => ['nullable', 'boolean'],
+            'ma_cty'             => ['nullable', 'string', 'max:3'],
+        ]);
+    }
+
     /**
      * Module id lọc — override ở alias PO.
      */
