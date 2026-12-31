@@ -1,159 +1,95 @@
-<div class="phieuthu-container w-full">
-    <x-head-title>{{ 'Hoá đơn bán hàng - Bán hàng' }}</x-head-title>
+<div class="so-vchso1-container w-full">
+    <x-head-title>{{ 'Đơn đặt hàng' }}</x-head-title>
     <x-slot name="header">
-        <h2 class="text-xl font-semibold leading-tight text-gray-800">
-            {{ 'Hoá đơn bán hàng' }}
-        </h2>
-        <p>{{ 'Danh sách hoá đơn bán hàng' }}</p>
+        <div>
+            <h2 class="text-xl font-semibold leading-tight text-gray-800">Đơn đặt hàng</h2>
+            <p class="text-sm text-gray-600">SOVchSO1 — menu 06.10.02</p>
+        </div>
     </x-slot>
 
-    <x-nav-tabs default-tab="filter">
-        <x-slot:nav>
-            <li class="mr-2">
-                <a href="#" x-on:click.prevent="activeTab = 'filter'"
-                    :class="{ 'border-blue-500 text-blue-600': activeTab === 'filter', 'border-transparent hover:text-gray-600 hover:border-gray-300': activeTab !== 'profile' }"
-                    class="inline-block rounded-t-lg border-b-2 p-4">
-                    Điều kiện lọc
-                </a>
-            </li>
-            @if (!empty($soPhs))
-                <li class="mr-2">
-                    <a href="#" x-on:click.prevent="activeTab = 'content'"
-                        :class="{ 'border-blue-500 text-blue-600': activeTab === 'content', 'border-transparent hover:text-gray-600 hover:border-gray-300': activeTab !== 'billing' }"
-                        class="inline-block rounded-t-lg border-b-2 p-4">
-                        Kết quả
-                    </a>
-                </li>
-            @endif
-        </x-slot:nav>
+    <div class="mt-4 flex flex-wrap items-end gap-3">
+        <div class="w-full max-w-xs">
+            <label class="block text-xs font-medium text-gray-600">Mã khách hàng</label>
+            <input type="text" wire:model.live.debounce.300ms="pMa_kh" placeholder="Mã KH"
+                class="mt-1 w-full rounded-md border-gray-300 py-2 pl-3 text-sm shadow-sm" />
+        </div>
+        <div class="w-full max-w-md">
+            <label class="block text-xs font-medium text-gray-600">Tìm kiếm</label>
+            <input type="text" wire:model.live.debounce.300ms="pSearch" placeholder="Số CT, số HĐ, mã KH..."
+                class="mt-1 w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-sm shadow-sm" />
+        </div>
+        <span class="ml-auto text-xs text-gray-500">{{ $total }} kết quả</span>
+    </div>
 
-        <x-slot:content>
-            <div x-show="activeTab === 'filter'" class="rounded-lg">
+    @if ($errorMessage)
+        <div class="mt-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ $errorMessage }}</div>
+    @endif
 
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Ngày chứng từ</label>
-                    <div class="col-span-2">
-                        @livewire('catalog::component.timer')
-                    </div>
-                </div>
+    <div class="mt-4 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">#</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Số CT</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Ngày CT</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Mã KH</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Tên khách hàng</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Diễn giải</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500">Tiền</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500">Thuế</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-right font-medium text-gray-500">Tổng TT</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($items as $item)
+                    <tr class="cursor-pointer hover:bg-sky-50 {{ $selectedSttRec === $item->stt_rec ? 'bg-sky-50' : '' }}"
+                        wire:key="sovchso1-{{ $item->stt_rec }}" wire:click="selectVoucher('{{ $item->stt_rec }}')">
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-500">{{ $loop->iteration }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $item->so_ct }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->ngay_ct }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $item->ma_kh }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $item->ten_kh }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $item->dien_giai }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $item->t_tien, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $item->t_thue, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $item->t_tt, 2) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="9" class="px-3 py-8 text-center text-gray-500">Không tìm thấy phiếu nhập hàng bán trả lại nào.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Mã khách hàng</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-khachhang mode="khachhang|nhanvien" wire:model="pMa_Kh" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Hình thức thanh toán</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-taikhoan wire:model="pTk" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Mã kho</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-don-vi
-                            model="InDmKho"
-                            field="ma_kho"
-                            label="ten_kho"
-                            placeholder="Chọn kho..."
-                            wire:model="pMa_Kho"
-                        />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Mã vật tư</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-don-vi
-                            model="InDmVt"
-                            field="ma_vt"
-                            label="ten_vt"
-                            placeholder="Chọn vật tư..."
-                            wire:model="pMa_Vt"
-                        />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Mã bộ phận</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-don-vi
-                            model="SiDmBp"
-                            field="ma_bp"
-                            label="ten_bp"
-                            placeholder="Chọn bộ phận..."
-                            wire:model="pMa_Bp"
-                        />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">Mã ngoại tệ</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-don-vi
-                            model="SiDmNt"
-                            field="ma_nt"
-                            label="ten_nt"
-                            placeholder="Chọn ngoại tệ..."
-                            wire:model="pMa_Nt"
-                        />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4 pt-1">
-                    <label class="text-right">&nbsp;</label>
-                    <button class="rounded-md bg-blue-600 px-2 py-1 text-white hover:bg-blue-700" wire:click="submit">
-                        Thực hiện
-                    </button>
-                </div>
-            </div>
-
-            <div x-show="activeTab === 'content'" class="rounded-lg">
-                @if (!empty($soPhs))
-                    <table class="w-full border border-gray-300 text-xs">
-                        <thead>
-                            <tr>
-                                <th></th>
-                                <th class="border border-gray-300 px-1 text-left">Ngày chứng từ</th>
-                                <th class="border border-gray-300 px-1 text-left">Số chứng từ</th>
-                                <th class="border border-gray-300 px-1 text-left">Tên khách hàng</th>
-                                <th class="border border-gray-300 px-1 text-left">Tiền hàng</th>
-                                <th class="border border-gray-300 px-1 text-left">Chiết khấu</th>
-                                <th class="border border-gray-300 px-1 text-left">Vat</th>
-                                <th class="border border-gray-300 px-1 text-left">Thanh toán</th>
-                                <th class="border border-gray-300 px-1 text-left">Mã NT</th>
-                                <th class="border border-gray-300 px-1 text-left">TK PT</th>
-                                <th class="border border-gray-300 px-1 text-left">Diễn giải</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {{-- @dd($soPhCt) --}}
-                            @foreach ($soPhs ?? [] as $soPh)
-                                <tr class="hover:bg-sky-100">
-                                    <td class="border border-gray-300 px-1">{{ $loop->iteration }}</td>
-                                    <td class="border border-gray-300 px-1">{{ $soPh->ngay_ct }}</td>
-                                    <td class="border border-gray-300 px-1">{{ $soPh->ma_ct }}</td>
-                                    <td class="border border-gray-300 px-1">
-                                        <pre>{{ $soPh->ten_kh }}</pre>
-                                    </td>
-                                    <td class="border border-gray-200 px-1 text-right">@currency($soPh->t_tien2)</td>
-                                    <td class="border border-gray-200 px-1 text-right">@currency($soPh->t_ck)</td>
-                                    <td class="border border-gray-200 px-1 text-right">@currency($soPh->t_thue)</td>
-                                    <td class="border border-gray-200 px-1 text-right">@currency($soPh->t_tt)</td>
-                                    <td class="border border-gray-300 px-1">{{ $soPh->ma_nt }}</td>
-                                    <td class="border border-gray-300 px-1">{{ $soPh->tk_pt }}</td>
-                                    <td class="border border-gray-300 px-1">{{ $soPh->dien_giai }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                @endif
-            </div>
-        </x-slot:content>
-
-    </x-nav-tabs>
-
+    <div class="mt-6 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
+        <div class="border-b border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold text-gray-700">Chi tiết phiếu</div>
+        <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">#</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Mã VT</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">Tên vật tư</th>
+                    <th class="px-3 py-2 text-left font-medium text-gray-500">ĐVT</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Số lượng</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Đơn giá</th>
+                    <th class="px-3 py-2 text-right font-medium text-gray-500">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($chiTiet as $ct)
+                    <tr class="hover:bg-sky-50">
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-500">{{ $loop->iteration }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs">{{ $ct->ma_vt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 font-medium text-gray-900">{{ $ct->ten_vt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600">{{ $ct->dvt }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ $ct->so_luong }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->gia, 2) }}</td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-right tabular-nums">{{ number_format((float) $ct->tien, 2) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="px-3 py-6 text-center text-gray-500">Chọn một chứng từ để xem chi tiết.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 </div>
