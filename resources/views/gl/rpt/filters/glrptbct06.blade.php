@@ -1,27 +1,26 @@
-
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kỳ báo cáo</h4>
-
-<div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">Từ ngày</label>
-    <div class="col-span-2">
-        <x-input-date class="w-full max-w-[200px] px-2 py-1 text-sm" wire:model="pNgay1" />
-        <x-input-error for="pNgay1" class="mt-1" />
-    </div>
-</div>
-<div class="grid grid-cols-3 items-center gap-4">
-    <label class="text-right text-sm text-gray-700">Đến ngày</label>
-    <div class="col-span-2">
-        <x-input-date class="w-full max-w-[200px] px-2 py-1 text-sm" wire:model="pNgay2" />
-        <x-input-error for="pNgay2" class="mt-1" />
-    </div>
-</div>
-
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Chứng từ</h4>
+{{-- Phụ lục kết quả hoạt động SXKD — menu 02.40.16 (GLRptBCT06).
+     Thứ tự + nhãn theo ảnh SimbaERP `glrptbct06-phu-luc-kqhd-sxkd-loc.webp`:
+     Mẫu báo cáo | Tiêu đề | Kỳ báo cáo. --}}
 
 <div class="grid grid-cols-3 items-center gap-4">
     <label class="text-right text-sm text-gray-700">Mẫu báo cáo</label>
     <div class="col-span-2">
-        <input type="number" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMau" />
-        <x-input-error for="pMau" class="mt-1" />
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMau" placeholder="01" />
+    </div>
+</div>
+
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Tiêu đề</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[600px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTieu_de" />
+    </div>
+</div>
+
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Kỳ báo cáo</label>
+    <div class="col-span-2">
+        @livewire('catalog::component.timer', key('glrptbct06-timer'))
+        <x-input-error for="pNgay1" class="mt-1" />
+        <x-input-error for="pNgay2" class="mt-1" />
     </div>
 </div>
