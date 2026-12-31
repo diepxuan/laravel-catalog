@@ -30,6 +30,17 @@ class Ardmplkh extends Component
     public string $search   = '';
     public ?int $filterLoai = null;
 
+    /** Đổi mã (Doi ma) — modal. */
+    public bool $showRenameModal = false;
+
+    public string $renameOldMa = '';
+
+    public string $renameNewMa = '';
+
+    public ?string $renameError = null;
+
+    public ?string $statusMessage = null;
+
     protected int $perPage = 50;
 
     protected $queryString = [
@@ -58,10 +69,58 @@ class Ardmplkh extends Component
         }
     }
 
+    public function openRename(string $maPlkh): void
+    {
+        $this->renameOldMa = $maPlkh;
+        $this->renameNewMa = $maPlkh;
+        $this->renameError = null;
+        $this->showRenameModal = true;
+    }
+
+    public function closeRename(): void
+    {
+        $this->showRenameModal = false;
+        $this->renameError = null;
+    }
+
+    public function submitRename(): void
+    {
+        $this->renameError = null;
+        $this->statusMessage = null;
+
+        $old = trim($this->renameOldMa);
+        $new = trim($this->renameNewMa);
+        if ('' === $new || $new === $old) {
+            $this->renameError = 'Mã mới không được rỗng và phải khác mã cũ.';
+
+            return;
+        }
+
+        try {
+            \Diepxuan\Simba\StoredProcedures\AsDoiMa::call([
+                'pMa_Cty' => \Diepxuan\Catalog\Support\CompanyCode::current(),
+                'pCode_name' => 'MA_PLKH',
+                'pOldValue' => $old,
+                'pNewValue' => $new,
+                'pTable_name' => 'ARDMPLKH',
+            ]);
+            $this->statusMessage = "Đã đổi mã {$old} thành {$new}.";
+            $this->showRenameModal = false;
+            $this->resetPage();
+        } catch (\Throwable $e) {
+            $this->renameError = $e->getMessage();
+        }
+    }
+
     public function render(): View
     {
         return view('catalog::so.dict.ardmplkh', [
             'items' => $this->getItemsPaginated(),
+            'showRenameModal' => $this->showRenameModal,
+            'renameOldMa'     => $this->renameOldMa,
+            'renameNewMa'     => $this->renameNewMa,
+            'renameError'     => $this->renameError,
+            'statusMessage'   => $this->statusMessage,
         ])->layout('catalog::layouts.app');
     }
 
@@ -93,6 +152,10 @@ class Ardmplkh extends Component
             'loai'     => (int) ($item->loai ?? $item->LOAI ?? 0),
             'ghi_chu'  => $item->ghi_chu ?? $item->GHI_CHU ?? '',
             'ksd'      => (bool) ($item->ksd ?? $item->KSD ?? false),
+            'cdate'    => $item->cdate ?? $item->CDATE ?? null,
+            'cuser'    => $item->cuser ?? $item->CUSER ?? '',
+            'ldate'    => $item->ldate ?? $item->LDATE ?? null,
+            'luser'    => $item->luser ?? $item->LUSER ?? '',
         ]);
     }
 

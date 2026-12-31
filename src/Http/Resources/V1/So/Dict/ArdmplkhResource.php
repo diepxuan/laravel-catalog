@@ -38,6 +38,12 @@ final class ArdmplkhResource extends JsonResource
             'loai'     => (int) $loai,
             'key'      => $maPlkh . '-' . $loai,
             'ksd'      => $this->bool('ksd'),
+
+            // 4 cột audit bổ sung theo ảnh SimbaERP (task 543).
+            'cdate' => $this->raw('cdate'),
+            'cuser' => $this->str('cuser'),
+            'ldate' => $this->raw('ldate'),
+            'luser' => $this->str('luser'),
         ];
     }
 
