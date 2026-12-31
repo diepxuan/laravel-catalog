@@ -46,7 +46,7 @@ use Illuminate\Http\Request;
  * - GET /api/v1/gl/rpt/gldmctgs          danh sách (`?ma_ct=`)
  * - GET /api/v1/gl/rpt/gldmctgs/{tag}    một dòng theo `tag`
  */
-final class GldmctgsController
+class GldmctgsController
 {
     /**
      * GET /api/v1/gl/rpt/gldmctgs
@@ -93,5 +93,78 @@ final class GldmctgsController
         }
 
         return new GldmctgsResource($row);
+    }
+
+    /**
+     * POST /api/v1/gl/rpt/gldmctgs — tạo khai báo CTGS (task 553).
+     */
+    public function store(Request $request, GldmctgsQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo khai báo '{$result['ma_ct']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo khai báo CTGS '{$result['ma_ct']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/gl/rpt/gldmctgs/{ma_ct} — cập nhật (task 553).
+     */
+    public function update(Request $request, string $maCt, GldmctgsQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->update($maCt, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_ct']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật khai báo CTGS '{$result['ma_ct']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/gl/rpt/gldmctgs/{ma_ct} — xoá (task 553).
+     */
+    public function destroy(string $maCt, Request $request, GldmctgsQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maCt, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá khai báo CTGS '{$maCt}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_ct'    => ['required', 'string', 'max:3'],
+            'ten_ctgs' => ['required', 'string', 'max:50'],
+            'so_hieu'  => ['required', 'string', 'max:3'],
+            'tk'       => ['nullable', 'string', 'max:20'],
+            'ngay'     => ['nullable', 'integer', 'min:0'],
+            'stt'      => ['nullable', 'integer', 'min:0'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
     }
 }

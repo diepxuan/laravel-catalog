@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\Gl\Rpt;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsGLDelDMCTGS;
 use Diepxuan\Simba\StoredProcedures\AsGLGetDMCTGS;
+use Diepxuan\Simba\StoredProcedures\AsGLInsDMCTGS;
+use Diepxuan\Simba\StoredProcedures\AsGLUpdDMCTGS;
 use Illuminate\Support\Collection;
 
 /**
@@ -42,7 +45,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asGLGetDMCTGS` (pMa_cty, pMa_ct).
  */
-final class GldmctgsQuery
+class GldmctgsQuery
 {
     use ResolvesCompany;
 
@@ -124,5 +127,88 @@ final class GldmctgsQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Tạo khai báo CTGS (asGLInsDMCTGS) — task 553.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_ct:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $maCt = trim((string) ($data['ma_ct'] ?? ''));
+        if ('' === $maCt) {
+            throw new \InvalidArgumentException('Thiếu `ma_ct`.');
+        }
+
+        return $this->persist(AsGLInsDMCTGS::class, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật khai báo CTGS (asGLUpdDMCTGS) — task 553.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_ct:string,ret:int}
+     */
+    public function update(string $maCt, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $data['ma_ct'] = $maCt;
+
+        return $this->persist(AsGLUpdDMCTGS::class, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá khai báo CTGS (asGLDelDMCTGS) — task 553.
+     */
+    public function delete(string $maCt, ?string $maCty = null): bool
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsGLDelDMCTGS::call(['pMa_cty' => $companyCode, 'pMa_ct' => trim($maCt)]);
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá CTGS '{$maCt}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_ct:string,ret:int}
+     */
+    private function persist(string $spClass, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $maCt = trim((string) ($data['ma_ct'] ?? ''));
+        if ('' === $maCt) {
+            throw new \InvalidArgumentException('Thiếu `ma_ct`.');
+        }
+
+        $res = $spClass::call([
+            'pMa_cty'   => $companyCode,
+            'pMa_ct'    => $maCt,
+            'pTk'       => trim((string) ($data['tk'] ?? '')),
+            'pTen_ctgs' => trim((string) ($data['ten_ctgs'] ?? '')),
+            'pSo_hieu'  => trim((string) ($data['so_hieu'] ?? '')),
+            'pNgay'     => (int) ($data['ngay'] ?? 0),
+            'pStt'      => (int) ($data['stt'] ?? 0),
+            'pKsd'      => (bool) ($data['ksd'] ?? true),
+            'pLUser'    => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_ct' => $maCt, 'ret' => (int) $ret];
     }
 }
