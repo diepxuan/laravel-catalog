@@ -82,4 +82,69 @@ class SidmnhhdController
 
         return new SidmnhhdResource($row);
     }
+
+    /**
+     * POST /api/v1/{so,po,in}/dict/sidmnhhd — tạo nhóm hợp đồng (task 540).
+     */
+    public function store(Request $request, SidmnhhdQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ma_nhhd'  => ['required', 'string', 'max:20'],
+            'ten_nhhd' => ['required', 'string', 'max:255'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo '{$result['ma_nhhd']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo nhóm hợp đồng '{$result['ma_nhhd']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/{so,po,in}/dict/sidmnhhd/{ma_nhhd} — cập nhật (task 540).
+     */
+    public function update(Request $request, string $maNhhd, SidmnhhdQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_nhhd' => ['required', 'string', 'max:255'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($maNhhd, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_nhhd']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật nhóm hợp đồng '{$result['ma_nhhd']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/{so,po,in}/dict/sidmnhhd/{ma_nhhd} — xoá (task 540).
+     */
+    public function destroy(string $maNhhd, Request $request, SidmnhhdQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maNhhd, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá nhóm hợp đồng '{$maNhhd}'."]);
+    }
 }

@@ -24,4 +24,8 @@ use Diepxuan\Catalog\Http\Api\V1\So\Dict\SidmnhhdController as BaseController;
  */
 final class SidmnhhdController extends BaseController
 {
+    protected function module(): string
+    {
+        return 'PO';
+    }
 }

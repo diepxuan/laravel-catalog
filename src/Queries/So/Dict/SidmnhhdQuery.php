@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\So\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsSIDelDMNHHD;
 use Diepxuan\Simba\StoredProcedures\AsSIGetDMNHHD;
+use Diepxuan\Simba\StoredProcedures\AsSIInsDMNHHD;
+use Diepxuan\Simba\StoredProcedures\AsSIUpdDMNHHD;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,7 +43,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asSIGetDMNHHD`.
  */
-final class SidmnhhdQuery
+class SidmnhhdQuery
 {
     use ResolvesCompany;
 
@@ -90,5 +93,83 @@ final class SidmnhhdQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Tạo nhóm hợp đồng (asSIInsDMNHHD) — task 540.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nhhd:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim((string) ($data['ma_nhhd'] ?? '')));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nhhd`.');
+        }
+
+        return $this->persist(AsSIInsDMNHHD::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật nhóm hợp đồng (asSIUpdDMNHHD) — task 540.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nhhd:string,ret:int}
+     */
+    public function update(string $maNhhd, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim($maNhhd));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nhhd`.');
+        }
+
+        return $this->persist(AsSIUpdDMNHHD::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá nhóm hợp đồng (asSIDelDMNHHD) — task 540.
+     */
+    public function delete(string $maNhhd, ?string $maCty = null): bool
+    {
+        $ma = strtoupper(trim($maNhhd));
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsSIDelDMNHHD::call(['pMa_cty' => $companyCode, 'pMa_nhhd' => $ma]);
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá nhóm hợp đồng '{$ma}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nhhd:string,ret:int}
+     */
+    private function persist(string $spClass, string $ma, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = $spClass::call([
+            'pMa_cty'   => $companyCode,
+            'pMa_nhhd'  => $ma,
+            'pTen_nhhd' => trim((string) ($data['ten_nhhd'] ?? '')),
+            'pKsd'      => (bool) ($data['ksd'] ?? true),
+            'pLUser'    => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_nhhd' => $ma, 'ret' => (int) $ret];
     }
 }
