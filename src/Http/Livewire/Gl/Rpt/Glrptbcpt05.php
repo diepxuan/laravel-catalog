@@ -22,11 +22,12 @@ use Illuminate\Validation\Rule;
  */
 class Glrptbcpt05 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
+    public string $pNgay1 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pNgay2 = '';
 
-    public string $pTk = '';
+    /** Tai khoan — mac dinh 241 (anh SimbaERP). */
+    public string $pTk = '241';
 
     public string $pMa_phi = '';
 
@@ -34,7 +35,14 @@ class Glrptbcpt05 extends AbstractReport
 
     public string $pMa_spct = '';
 
+    /** Nhom cap 1 — form goc SelectedIndex 0 = "" (Tat ca). */
     public string $pGroup1 = '';
+
+    /** Mau bao cao (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tieu de bao cao — theo anh SimbaERP. */
+    public string $pTieu_de = 'SO SÁNH TÌNH HÌNH THỰC HIỆN NGÂN SÁCH';
 
     public string $pGroup2 = '';
 
@@ -90,6 +98,24 @@ class Glrptbcpt05 extends AbstractReport
             'pGroup3' => $this->pGroup3,
             'pGroup4' => $this->pGroup4,
         ];
+    }
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
     }
 
     public function render(): View
