@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\So\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsSODelDMNVKD;
 use Diepxuan\Simba\StoredProcedures\AsSOGetDMNVKD;
+use Diepxuan\Simba\StoredProcedures\AsSOInsDMNVKD;
+use Diepxuan\Simba\StoredProcedures\AsSOUpdDMNVKD;
 use Illuminate\Support\Collection;
 
 /**
@@ -26,7 +29,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asSOGetDMNVKD`.
  */
-final class SodmnvkdQuery
+class SodmnvkdQuery
 {
     use ResolvesCompany;
 
@@ -64,5 +67,83 @@ final class SodmnvkdQuery
         }
 
         return array_keys(\is_array($first) ? $first : get_object_vars($first));
+    }
+
+    /**
+     * Tạo nhân viên KD (asSOInsDMNVKD) — task 555.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nvkd:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim((string) ($data['ma_nvkd'] ?? '')));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nvkd`.');
+        }
+
+        return $this->persist(AsSOInsDMNVKD::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật nhân viên KD (asSOUpdDMNVKD) — task 555.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nvkd:string,ret:int}
+     */
+    public function update(string $maNvkd, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim($maNvkd));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nvkd`.');
+        }
+
+        return $this->persist(AsSOUpdDMNVKD::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá nhân viên KD (asSODelDMNVKD) — task 555.
+     */
+    public function delete(string $maNvkd, ?string $maCty = null): bool
+    {
+        $ma = strtoupper(trim($maNvkd));
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsSODelDMNVKD::call(['pMa_cty' => $companyCode, 'pMa_nvkd' => $ma]);
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá nhân viên KD '{$ma}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nvkd:string,ret:int}
+     */
+    private function persist(string $spClass, string $ma, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = $spClass::call([
+            'pMa_cty'   => $companyCode,
+            'pMa_nvkd'  => $ma,
+            'pTen_nvkd' => trim((string) ($data['ten_nvkd'] ?? '')),
+            'pKsd'      => (bool) ($data['ksd'] ?? true),
+            'pLUser'    => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_nvkd' => $ma, 'ret' => (int) $ret];
     }
 }

@@ -32,7 +32,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/so/dict/sodmnvkd          danh sách (`?search=`)
  * - GET /api/v1/so/dict/sodmnvkd/{ma_nvkd} chi tiết
  */
-final class SodmnvkdController
+class SodmnvkdController
 {
     /**
      * GET /api/v1/so/dict/sodmnvkd
@@ -71,5 +71,70 @@ final class SodmnvkdController
         }
 
         return new SodmnvkdResource($row);
+    }
+
+    /**
+     * POST /api/v1/so/dict/sodmnvkd — tạo nhân viên KD (task 555).
+     */
+    public function store(Request $request, SodmnvkdQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ma_nvkd'  => ['required', 'string', 'max:20'],
+            'ten_nvkd' => ['required', 'string', 'max:255'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo '{$result['ma_nvkd']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo '{$result['ma_nvkd']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/so/dict/sodmnvkd/{ma_nvkd} — cập nhật (task 555).
+     */
+    public function update(Request $request, string $maNvkd, SodmnvkdQuery $query): JsonResponse
+    {
+        $data = $request->validate([
+            'ten_nvkd' => ['required', 'string', 'max:255'],
+            'ksd'      => ['nullable', 'boolean'],
+            'ma_cty'   => ['nullable', 'string', 'max:3'],
+        ]);
+
+        try {
+            $result = $query->update($maNvkd, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_nvkd']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật '{$result['ma_nvkd']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/so/dict/sodmnvkd/{ma_nvkd} — xoá (task 555).
+     */
+    public function destroy(string $maNvkd, Request $request, SodmnvkdQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maNvkd, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá '{$maNvkd}'."]);
     }
 }
