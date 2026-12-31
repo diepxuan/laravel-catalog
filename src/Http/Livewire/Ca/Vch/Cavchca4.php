@@ -2,142 +2,145 @@
 
 declare(strict_types=1);
 
-/*
- * @copyright  © 2019 Dxvn, Inc.
- *
- * @author     Tran Ngoc Duc <ductn@diepxuan.com>
- * @author     Tran Ngoc Duc <caothu91@gmail.com>
- *
- * @lastupdate 2026-04-12 16:59:24
- */
-
 namespace Diepxuan\Catalog\Http\Livewire\Ca\Vch;
 
-use Diepxuan\Catalog\Models\Simba\GlCt;
-use Diepxuan\Simba\StoredProcedures\AsCADelPH2;
-use Diepxuan\Simba\StoredProcedures\AsProcessCT;
+use Diepxuan\Simba\StoredProcedures\AsCAFilt2;
+use Diepxuan\Simba\StoredProcedures\AsCAGetCT2;
 use Illuminate\View\View;
 use Livewire\Component;
 
+/**
+ * Task 526 — CA: Báo nợ (CAVchCA4), menu 04.10.11 (type=1, active=1).
+ *
+ * Route: `ca.vch.cavchca4` (+ create/edit với `Cavchca4Edit`).
+ *
+ * 🔑 RÀ SOÁT ẢNH `cavchca4-bao-no-form.webp` (SimbaERP 14.2): voucher
+ * "Báo nợ" (báo nợ ngân hàng):
+ *   Header: Mã khách hàng (CCKS), Địa chỉ, Người giao dịch, Diễn giải
+ *     ("trả 23/12"), **Tài khoản có (11211 = Tiền VND gửi ngân hàng Vietinbank)**,
+ *     Ngày CT, Số CT (BN00023), Ngày lập, Tỷ giá (VND, 1.00)
+ *   Tab **Chi tiết**: TK (331), Tên TK, **Ps nợ VND**, Mã KH, Tên khách, Dư,
+ *     Diễn giải; Tổng tiền / Thuế GTGT / Thanh toán
+ *   Nút: Mới / In / VAT NK / Sửa / Xoá
+ *
+ * 🔑 SAI NGHIỆP VỤ trước đây: component gọi `GlCt::getGLRptNKC03` (**báo cáo**
+ * NKC03 = menu 04.20.08). Nay đọc **`asCAFilt2`** (`pKeyPh/pKeyCt` — CA4 dùng
+ * `CaPh2`/`CaCt2` như CA2, phân biệt `ma_ct`) + **`asCAGetCT2`**.
+ *
+ * Dữ liệu thật (cty 001): `CaPh2` CA4 = **2.181**; tháng 12/2026 = **11**;
+ * năm 2026 = **194**.
+ */
 class Cavchca4 extends Component
 {
-    public $pTk_List   = '';
-    public $pTkdu_List = '112';
-    public $pMa_Nt;
-    public $pMa_Bp;
+    public const MA_CT = 'CA4';
 
-    // Property để quản lý chế độ sửa
-    public $editingSttRec = '';
+    public string $pSearch = '';
 
-    protected $glCts;
+    public string $pMa_kh = '';
+
+    public ?string $selectedSttRec = null;
+
+    public int $timerKey = 0;
+
+    public ?string $errorMessage = null;
 
     public function mount(): void
     {
-        $this->pMa_Nt = \CatalogService::ma_Nt();
-        $this->resultRender();
-    }
-
-    public function updated($property): void
-    {
-        // \Debugbar::info($property);
+        $this->timerKey = 1;
     }
 
     public function submit(): void
     {
-        $this->resultRender();
+        $this->timerKey++;
     }
 
-    /**
-     * Mở form sửa phiếu.
-     *
-     * @param mixed $sttRec
-     */
-    public function editPhieu($sttRec): void
+    public function selectVoucher(string $sttRec): void
     {
-        $this->editingSttRec = $sttRec;
-
-        // Scroll to form
-        $this->dispatch('scroll-to-form');
-
-        $this->resultRender();
+        $this->selectedSttRec = $sttRec;
     }
 
-    /**
-     * Xóa phiếu.
-     *
-     * @param mixed $sttRec
-     */
-    public function deletePhieu($sttRec): void
+    public function render(): View
     {
-        // Gọi stored procedure để xóa
-        $maCty = \Diepxuan\Catalog\Support\CompanyCode::current();
-        $lUser = \CatalogService::simbaUser()->username ?? '';
+        $maCty = (string) \CatalogService::company()->id;
 
         try {
-            \DB::transaction(static function () use ($maCty, $sttRec, $lUser): void {
-                // 1. Process chứng từ để unlock (mode 2 = sửa/xóa)
-                AsProcessCT::call([
-                    'pMa_cty'  => $maCty,
-                    'pMa_Ct'   => 'CA4',
-                    'pStt_rec' => $sttRec,
-                    'pMode'    => '2',
-                ]);
+            $keyPh = [
+                'ma_cty = \'' . $maCty . '\'',
+                'ma_ct = \'' . self::MA_CT . '\'',
+                "ngay_ct >= '" . \CatalogService::timerFrom() . "'",
+                "ngay_ct <= '" . \CatalogService::timerTo() . "'",
+            ];
+            if ('' !== $this->pSearch) {
+                $s = str_replace('\'', '\'\'', $this->pSearch);
+                $keyPh[] = "(so_ct like N'%{$s}%' or ma_kh like N'%{$s}%' or dien_giai like N'%{$s}%')";
+            }
+            if ('' !== $this->pMa_kh) {
+                $s = str_replace('\'', '\'\'', $this->pMa_kh);
+                $keyPh[] = "ma_kh like N'{$s}%'";
+            }
 
-                // 2. Xóa phiếu (cần truyền pLUser để ghi nhận người thực hiện)
-                $deleteHeader = AsCADelPH2::call([
-                    'pMa_cty'  => $maCty,
-                    'pStt_rec' => $sttRec,
-                    'pLUser'   => $lUser,
-                ]);
-
-                // 3. Kiểm tra kết quả từ output parameter pRet
-                $ret = $deleteHeader->first()->pRet ?? null;
-                if (0 !== $ret) {
-                    throw new \Exception('Không thể xóa phiếu báo nợ, mã lỗi: ' . ($ret ?? 'unknown'));
-                }
-            });
-
-            // Refresh danh sách
-            $this->resultRender();
-
-            $this->dispatch('action-message', ['on' => 'phieu-deleted']);
-        } catch (\Exception $e) {
-            $this->dispatch('action-message', ['on' => 'delete-error', 'message' => 'Lỗi: ' . $e->getMessage()]);
+            $rows = AsCAFilt2::call([
+                'pKeyPh' => implode(' and ', $keyPh),
+                'pKeyCt' => "ma_cty = '{$maCty}'",
+            ]);
+            $this->errorMessage = null;
+        } catch (\Throwable $e) {
+            report($e);
+            $rows = collect();
+            $this->errorMessage = 'Không tải được danh sách báo nợ: '.$e->getMessage();
         }
-    }
 
-    /**
-     * Đóng form.
-     */
-    public function closeForm(): void
-    {
-        $this->editingSttRec = '';
-        $this->resultRender();
-    }
-
-    /**
-     * Render the component.
-     *
-     * @return View
-     */
-    public function render()
-    {
-        // diepxuan/laravel-catalog/resources/views/ca/vch/cavchca4.blade.php
-        return view('catalog::ca.vch.cavchca4', [
-            'glCts' => $this->glCts,
-        ])->layout('catalog::layouts.app');
-    }
-
-    protected function resultRender(): void
-    {
-        $this->glCts = GlCt::getGLRptNKC03([
-            'pMa_Cty'    => \CatalogService::company()->id,
-            'pNgay_Ct1'  => \CatalogService::timerFrom(),
-            'pNgay_Ct2'  => \CatalogService::timerTo(),
-            'pTk_List'   => $this->pTk_List,
-            'pTkdu_List' => $this->pTkdu_List,
-            'pMa_Nt'     => $this->pMa_Nt,
-            'pMa_Bp'     => $this->pMa_Bp,
+        $items = collect($rows)->map(static fn ($item) => (object) [
+            'stt_rec' => $item->stt_rec ?? '',
+            'ma_ct' => $item->ma_ct ?? '',
+            'so_ct' => $item->so_ct ?? '',
+            'ngay_ct' => isset($item->ngay_ct) ? substr((string) $item->ngay_ct, 0, 10) : '',
+            'ma_kh' => $item->ma_kh ?? '',
+            'ten_kh' => $item->ten_kh ?? '',
+            'dien_giai' => $item->dien_giai ?? '',
+            'tk_co' => $item->tk_co ?? '',
+            'ten_tk_co' => $item->ten_tk_co ?? '',
+            'ma_nt' => $item->ma_nt ?? '',
+            'ty_gia' => $item->ty_gia ?? 0,
+            't_tien' => $item->t_tien ?? 0,
+            't_thue' => $item->t_thue ?? 0,
+            't_tt' => $item->t_tt ?? 0,
         ]);
+
+        $chiTiet = collect();
+        $sttRec = $this->selectedSttRec ?: ($items->first()->stt_rec ?? null);
+        if (null !== $sttRec && '' !== $sttRec) {
+            try {
+                $chiTiet = collect(AsCAGetCT2::call([
+                    'pMa_cty' => $maCty,
+                    'pStt_rec' => $sttRec,
+                    'pStruct' => '0',
+                ]))->map(static fn ($r) => (object) [
+                    'stt_rec0' => $r->stt_rec0 ?? '',
+                    'tk' => $r->tk ?? '',
+                    'ten_tk' => $r->ten_tk ?? '',
+                    'ma_kh' => $r->ma_kh ?? '',
+                    'ten_kh' => $r->ten_kh ?? '',
+                    'ma_bp' => $r->ma_bp ?? '',
+                    'ma_hd' => $r->ma_hd ?? '',
+                    'ma_phi' => $r->ma_phi ?? '',
+                    'ma_spct' => $r->ma_spct ?? '',
+                    'dien_giai' => $r->dien_giai ?? '',
+                    'ps_no' => $r->ps_no ?? 0,
+                    'ps_co' => $r->ps_co ?? 0,
+                    'ps_no_nt' => $r->ps_no_nt ?? 0,
+                    'ps_co_nt' => $r->ps_co_nt ?? 0,
+                ]);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+
+        return view('catalog::ca.vch.cavchca4', [
+            'items' => $items,
+            'total' => $items->count(),
+            'chiTiet' => $chiTiet,
+            'selectedSttRec' => $this->selectedSttRec,
+        ])->layout('catalog::layouts.app');
     }
 }
