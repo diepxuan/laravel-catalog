@@ -9,91 +9,92 @@ use Diepxuan\Simba\StoredProcedures\AsPORptBK03;
 use Illuminate\Contracts\View\View;
 
 /**
- * PORptBK03 — 27 tham so (da bo system params).
+ * Bảng kê chi phí mua hàng (PORptBK03, menu 08.20.12).
+ *
+ * Giao diện SimbaERP (ảnh `porptbk03-bang-ke-chi-phi.webp` + form gốc
+ * `frmPORptBK03.cs`):
+ *   Mẫu báo cáo `1. Bảng kê chi phí mua hàng` | Tiêu đề `BẢNG KÊ CHI PHÍ MUA HÀNG`
+ *   | Kỳ báo cáo (tháng 1 + 01/01–31/01/2026)
+ *   | **Chứng từ số → Đến số** | **Nhóm theo** (7 lựa chọn)
+ *   | Mã nhà cung cấp | P loại NCC1/2/3 | Mã hợp đồng | Nhóm hợp đồng
+ *   | **Hình thức TT** | Mã Kho | Mã lô | Mã phí | Mã SPCT | Mã vật tư
+ *   | Mã nhóm vật tư | Mã ngoại tệ + radio VND/Ngoại tệ
+ *   (+ form gốc: Mã bộ phận, Mã vị trí, Mã ĐKTT)
+ *
+ * ⚠️ BUG ĐÃ SỬA (2026-12-26): filter bind `wire:model="pMa_ct"` (component
+ * "Loại phiếu" `input-loai-phieu`) — property **không tồn tại**, SP `asPORptBK03`
+ * cũng **không có** `@pMa_ct` (chỉ lọc theo ngày + số chứng từ). Đã xoá.
+ *
+ * SP `asPORptBK03` (27 tham số). `@pGroupType` = MA_KH | MA_BP | MA_HD |
+ * MA_HTTT | MA_VT | STT_REC | MA_SPCT (mặc định `MA_KH`).
+ * ⚠️ Điều kiện `p.cp<>0 or p.cp_nt<>0` → dữ liệu chỉ có **đến 2025-12-20**;
+ * kỳ 2025-12: **6 dòng / 42 cột**.
  */
 class Porptbk03 extends AbstractReport
 {
+    public string $pNgay1 = '';
 
-    /*
-     * LUU Y QUAN TRONG ve gia tri mac dinh:
-     *
-     * SP asPORptBK01/02/03 dung SQL dong voi pattern:
-     *   case @pX when '' then '' else ' AND col LIKE @pX + percent' end
-     *
-     * Trong SQL Server: NULL = '' -> UNKNOWN (khong phai TRUE) -> roi vao
-     * nhanh else -> sinh dieu kien LIKE NULL -> loc sach 0 dong.
-     *
-     * Vi vay cac tham so sau BAT BUOC mac dinh '' (khong duoc null):
-     *   pTrang_thai, pMa_nt, pMa_kho, pMa_lo, pMa_httt, pMa_bp,
-     *   pMa_spct, pMa_Phi, pGroupType
-     *
-     * Cac tham so con lai (pMa_kh, pMa_vt, pMa_nhvt, pMa_hd, pMa_plkh1..3,
-     * pMa_nhhd) an toan voi ca null va '' (SP dung LIKE tren cot khac).
-     */
-    public ?string $pNgay1 = null;
+    public string $pNgay2 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pMa_kh = '';
 
-    public ?string $pMa_kh = null;
+    public string $pMa_nhkh = '';
 
-    public ?string $pMa_nhkh = null;
+    public string $pMa_vt = '';
 
-    public ?string $pMa_vt = null;
+    public string $pMa_nhvt = '';
 
-    public ?string $pMa_nhvt = null;
+    public string $pMa_kho = '';
 
-    public ?string $pMa_kho = '';
+    /** Mã bộ phận (form gốc). */
+    public string $pMa_bp = '';
 
-    public ?string $pMa_bp = '';
+    public string $pMa_nt = 'VND';
 
+    public string $pMa_hd = '';
 
-    /**
-     * Ma ngoai te mac dinh = VND.
-     *
-     * Bang chung tu Framework.dll (base class frmReport):
-     *   optVND.Checked = true;   // dong 59828
-     *   optVND.Text = "VND";
-     *   optNt.Text = "Ngoai te";
-     * Va sysReportInfo.hasNT='1' cho ca 3 menu -> nhom ngoai te phai hien.
-     *
-     * SP loc: AND p.ma_nt LIKE @pMa_nt + '%'
-     *   '' -> tat ca ngoai te | 'VND' -> chi VND (dung mac dinh SimbaERP).
-     */
-    public ?string $pMa_nt = 'VND';
+    public string $pSoct1 = '';
 
-    public ?string $pMa_hd = null;
+    public string $pSoct2 = '';
 
-    public ?string $pSoct1 = null;
+    public string $pMa_plkh1 = '';
 
-    public ?string $pSoct2 = null;
+    public string $pMa_plkh2 = '';
 
-    public ?string $pMa_plkh1 = null;
+    public string $pMa_plkh3 = '';
 
-    public ?string $pMa_plkh2 = null;
+    /** Nhóm theo: MA_KH|MA_BP|MA_HD|MA_HTTT|MA_VT|STT_REC|MA_SPCT. */
+    public string $pGroupType = 'MA_KH';
 
-    public ?string $pMa_plkh3 = null;
+    public string $pMa_nhhd = '';
 
-    public ?string $pGroupType = '';
+    public string $pMa_plvt1 = '';
 
-    public ?string $pMa_nhhd = null;
+    public string $pMa_plvt2 = '';
 
-    public ?string $pMa_plvt1 = null;
+    public string $pMa_plvt3 = '';
 
-    public ?string $pMa_plvt2 = null;
+    public string $pMa_vitri = '';
 
-    public ?string $pMa_plvt3 = null;
+    public string $pMa_lo = '';
 
-    public ?string $pMa_vitri = null;
+    public string $pMa_httt = '';
 
-    public ?string $pMa_lo = '';
+    /** Điều khoản thanh toán (form gốc label "Điều khoản TT"). */
+    public string $pMa_TT = '';
 
-    public ?string $pMa_httt = '';
+    public string $pMa_spct = '';
 
-    public ?string $pMa_TT = null;
+    public string $pMa_Phi = '';
 
-    public ?string $pMa_spct = '';
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public string $pMau = '01';
 
-    public ?string $pMa_Phi = '';
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'BẢNG KÊ CHI PHÍ MUA HÀNG';
+
+    /** Radio chọn loại tiền: 'VND' hoặc 'NT' — điều khiển ô Mã ngoại tệ. */
+    public string $pLoaiNt = 'VND';
 
     protected function spClass(): string
     {
@@ -109,30 +110,30 @@ class Porptbk03 extends AbstractReport
             'pMa_cty' => (string) \CatalogService::company()->id,
             'pNgay1' => $this->pNgay1,
             'pNgay2' => $this->pNgay2,
-            'pMa_kh' => $this->pMa_kh,
-            'pMa_nhkh' => $this->pMa_nhkh,
-            'pMa_vt' => $this->pMa_vt,
-            'pMa_nhvt' => $this->pMa_nhvt,
-            'pMa_kho' => $this->pMa_kho,
-            'pMa_bp' => $this->pMa_bp,
-            'pMa_nt' => $this->pMa_nt,
-            'pMa_hd' => $this->pMa_hd,
-            'pSoct1' => $this->pSoct1,
-            'pSoct2' => $this->pSoct2,
-            'pMa_plkh1' => $this->pMa_plkh1,
-            'pMa_plkh2' => $this->pMa_plkh2,
-            'pMa_plkh3' => $this->pMa_plkh3,
-            'pGroupType' => $this->pGroupType,
-            'pMa_nhhd' => $this->pMa_nhhd,
-            'pMa_plvt1' => $this->pMa_plvt1,
-            'pMa_plvt2' => $this->pMa_plvt2,
-            'pMa_plvt3' => $this->pMa_plvt3,
-            'pMa_vitri' => $this->pMa_vitri,
-            'pMa_lo' => $this->pMa_lo,
-            'pMa_httt' => $this->pMa_httt,
-            'pMa_TT' => $this->pMa_TT,
-            'pMa_spct' => $this->pMa_spct,
-            'pMa_Phi' => $this->pMa_Phi,
+            'pMa_kh' => trim($this->pMa_kh),
+            'pMa_nhkh' => trim($this->pMa_nhkh),
+            'pMa_vt' => trim($this->pMa_vt),
+            'pMa_nhvt' => trim($this->pMa_nhvt),
+            'pMa_kho' => trim($this->pMa_kho),
+            'pMa_bp' => trim($this->pMa_bp),
+            'pMa_nt' => trim($this->pMa_nt),
+            'pMa_hd' => trim($this->pMa_hd),
+            'pSoct1' => trim($this->pSoct1),
+            'pSoct2' => trim($this->pSoct2),
+            'pMa_plkh1' => trim($this->pMa_plkh1),
+            'pMa_plkh2' => trim($this->pMa_plkh2),
+            'pMa_plkh3' => trim($this->pMa_plkh3),
+            'pGroupType' => trim($this->pGroupType),
+            'pMa_nhhd' => trim($this->pMa_nhhd),
+            'pMa_plvt1' => trim($this->pMa_plvt1),
+            'pMa_plvt2' => trim($this->pMa_plvt2),
+            'pMa_plvt3' => trim($this->pMa_plvt3),
+            'pMa_vitri' => trim($this->pMa_vitri),
+            'pMa_lo' => trim($this->pMa_lo),
+            'pMa_httt' => trim($this->pMa_httt),
+            'pMa_TT' => trim($this->pMa_TT),
+            'pMa_spct' => trim($this->pMa_spct),
+            'pMa_Phi' => trim($this->pMa_Phi),
         ];
     }
 
@@ -143,12 +144,22 @@ class Porptbk03 extends AbstractReport
         $this->syncTimer();
     }
 
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
     private function syncTimer(): void
     {
         $timer = \CatalogService::timer();
 
         $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
         $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
+    }
+
+    public function updatedPLoaiNt(string $value): void
+    {
+        if ('VND' === $value) {
+            $this->pMa_nt = 'VND';
+        }
     }
 
     public function render(): View
