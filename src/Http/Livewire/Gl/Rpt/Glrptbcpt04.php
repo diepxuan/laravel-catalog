@@ -28,7 +28,11 @@ class Glrptbcpt04 extends AbstractReport
     /** 1 = Theo quý, 2 = Theo tháng (cboQuy_Thang.SelectedIndex + 1). */
     public string $pQuyThang = '1';
 
-    public string $pMau = '';
+    /** Mau bao cao — SP chi tra du lieu khi pMau='01' ('' -> 0 dong). */
+    public string $pMau = '01';
+
+    /** Tieu de bao cao — theo anh SimbaERP. */
+    public string $pTieu_de = 'BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH THEO KỲ';
 
     public ?string $pMa_bp = '';
 
