@@ -32,7 +32,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/so/dict/sodmts          danh sách (`?search=`)
  * - GET /api/v1/so/dict/sodmts/{ma_thue} chi tiết
  */
-final class SodmtsController
+class SodmtsController
 {
     /**
      * GET /api/v1/so/dict/sodmts
@@ -71,5 +71,77 @@ final class SodmtsController
         }
 
         return new SodmtsResource($row);
+    }
+
+    /**
+     * POST /api/v1/so/dict/sodmts — tạo thuế suất (task 556).
+     */
+    public function store(Request $request, SodmtsQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo thuế suất '{$result['ma_thue']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo thuế suất '{$result['ma_thue']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/so/dict/sodmts/{ma_thue} — cập nhật (task 556).
+     */
+    public function update(Request $request, string $maThue, SodmtsQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->update($maThue, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_thue']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật thuế suất '{$result['ma_thue']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/so/dict/sodmts/{ma_thue} — xoá (task 556).
+     */
+    public function destroy(string $maThue, Request $request, SodmtsQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maThue, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá thuế suất '{$maThue}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_thue'    => ['required', 'string', 'max:20'],
+            'ten_thue'   => ['required', 'string', 'max:255'],
+            'ts_gtgt'    => ['required', 'numeric'],
+            'kct'        => ['nullable', 'boolean'],
+            'tk_thue_co' => ['nullable', 'string', 'max:20'],
+            'ksd'        => ['nullable', 'boolean'],
+            'ma_cty'     => ['nullable', 'string', 'max:3'],
+        ]);
     }
 }
