@@ -48,7 +48,7 @@ use InvalidArgumentException;
  * - GET /api/v1/ca/dict/sidmtgnt        danh sách (`?search=`)
  * - GET /api/v1/ca/dict/sidmtgnt/{key}  chi tiết
  */
-final class SidmtgntController
+class SidmtgntController
 {
     /**
      * GET /api/v1/ca/dict/sidmtgnt
@@ -119,5 +119,78 @@ final class SidmtgntController
         }
 
         return [$maNt, $ngayTg];
+    }
+
+    /**
+     * POST /api/v1/ca/dict/sidmtgnt — tạo tỷ giá (task 538).
+     */
+    public function store(Request $request, SidmtgntQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo tỷ giá '{$result['key']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo tỷ giá '{$result['key']}'.", 'key' => $result['key']], 201);
+    }
+
+    /**
+     * PUT /api/v1/ca/dict/sidmtgnt/{key} — cập nhật (task 538).
+     */
+    public function update(Request $request, string $key, SidmtgntQuery $query): JsonResponse
+    {
+        [$maNt, $ngayTg] = $this->parseKey($key);
+        $data = $this->validatePayload($request);
+        $data['ma_nt'] = $maNt;
+        $data['ngay_tg'] = $ngayTg;
+
+        try {
+            $result = $query->update($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật tỷ giá '{$key}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật tỷ giá '{$key}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/ca/dict/sidmtgnt/{key} — xoá (task 538).
+     */
+    public function destroy(string $key, Request $request, SidmtgntQuery $query): JsonResponse
+    {
+        [$maNt, $ngayTg] = $this->parseKey($key);
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maNt, $ngayTg, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá tỷ giá '{$key}'."]);
+    }
+
+    /**
+     * @return array{0:string,1:string}
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_nt'   => ['required', 'string', 'max:10'],
+            'ngay_tg' => ['required', 'date'],
+            'ty_gia'  => ['required', 'numeric'],
+            'ma_cty'  => ['nullable', 'string', 'max:3'],
+        ]);
     }
 }

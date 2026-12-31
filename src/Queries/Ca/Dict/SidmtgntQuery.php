@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\Ca\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsSIDelDMTGNT;
 use Diepxuan\Simba\StoredProcedures\AsSIGetDMTGNT;
+use Diepxuan\Simba\StoredProcedures\AsSIInsDMTGNT;
+use Diepxuan\Simba\StoredProcedures\AsSIUpdDMTGNT;
 use Illuminate\Support\Collection;
 
 /**
@@ -40,7 +43,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asSIGetDMTGNT` (pMa_cty).
  */
-final class SidmtgntQuery
+class SidmtgntQuery
 {
     use ResolvesCompany;
 
@@ -130,5 +133,82 @@ final class SidmtgntQuery
     private function lower(string $value): string
     {
         return mb_strtolower($value, 'UTF-8');
+    }
+
+    /**
+     * Tạo tỷ giá (asSIInsDMTGNT) — task 538.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,key:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        return $this->persist(AsSIInsDMTGNT::class, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật tỷ giá (asSIUpdDMTGNT) — task 538.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,key:string,ret:int}
+     */
+    public function update(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        return $this->persist(AsSIUpdDMTGNT::class, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá tỷ giá (asSIDelDMTGNT) — task 538.
+     */
+    public function delete(string $maNt, string $ngayTg, ?string $maCty = null): bool
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsSIDelDMTGNT::call([
+            'pMa_cty'  => $companyCode,
+            'pMa_nt'   => trim($maNt),
+            'pNgay_tg' => trim($ngayTg),
+        ]);
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá tỷ giá '{$maNt} {$ngayTg}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,key:string,ret:int}
+     */
+    private function persist(string $spClass, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $maNt = trim((string) ($data['ma_nt'] ?? ''));
+        $ngayTg = trim((string) ($data['ngay_tg'] ?? ''));
+        if ('' === $maNt || '' === $ngayTg) {
+            throw new \InvalidArgumentException('Thiếu `ma_nt` / `ngay_tg`.');
+        }
+
+        $res = $spClass::call([
+            'pMa_cty'  => $companyCode,
+            'pMa_nt'   => $maNt,
+            'pNgay_tg' => $ngayTg,
+            'pTy_gia'  => (float) ($data['ty_gia'] ?? 0),
+            'pLUser'   => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'key' => "{$maNt}::{$ngayTg}", 'ret' => (int) $ret];
     }
 }
