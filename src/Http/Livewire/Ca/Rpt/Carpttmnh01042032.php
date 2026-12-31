@@ -22,7 +22,15 @@ namespace Diepxuan\Catalog\Http\Livewire\Ca\Rpt;
  */
 class Carpttmnh01042032 extends Carpttmnh01
 {
-    // Base class Carpttmnh01 khong co property `pMa_mau` de override.
-    // Man hinh nay hien dung chung logic + view; khac biet ve mau bao cao
-    // se duoc bo sung khi port day du (xem task tuong ung).
+    /**
+     * ⚠️ `sysReportInfo` menu 04.20.32 ("Sổ kế toán chi tiết quỹ tiền mặt",
+     * `ma_mau=02`) trỏ tới **`asCARptTMNH01a`**, nhưng `OBJECT_DEFINITION` của
+     * SP này **KHÔNG có câu SELECT nào** (0 SELECT, chỉ 3 INSERT) → không trả
+     * result set → `ProcedureCaller` lỗi *"The active result for the query
+     * contains no fields"*.
+     *
+     * → Alias giữ **`asCARptTMNH01`** (cùng họ, 463 dòng kỳ 01/2026) như
+     *   `Carpttmnh01`; xem task doc 032-038.
+     */
+    public ?string $pMau = '02';
 }
