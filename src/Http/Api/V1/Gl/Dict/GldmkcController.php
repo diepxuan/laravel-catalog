@@ -92,4 +92,90 @@ class GldmkcController
 
         return new GldmkcResource($row);
     }
+
+    /**
+     * POST /api/v1/gl/dict/gldmkc — tạo bút toán kết chuyển (task 551).
+     */
+    public function store(Request $request, GldmkcQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+        $module = $request->input('moduleid');
+
+        try {
+            $result = $query->create($data, \is_string($module) ? $module : null, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo bút toán kết chuyển #{$result['stt']}.", 'stt' => $result['stt']], 201);
+    }
+
+    /**
+     * PUT /api/v1/gl/dict/gldmkc/{id} — cập nhật (task 551).
+     */
+    public function update(Request $request, string $id, GldmkcQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+        $module = $request->input('moduleid');
+
+        try {
+            $result = $query->update($data, \is_string($module) ? $module : null, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật bút toán kết chuyển #{$result['stt']}."]);
+    }
+
+    /**
+     * DELETE /api/v1/gl/dict/gldmkc/{id} — xoá (task 551).
+     * Cần stt, tk, tk_du từ bản ghi (id là PK của bảng).
+     */
+    public function destroy(string $id, Request $request, GldmkcQuery $query): JsonResponse
+    {
+        $moduleid = $request->query('moduleid');
+        $maCty = $request->query('ma_cty');
+        $module = \is_string($moduleid) ? $moduleid : null;
+        $cty = \is_string($maCty) ? $maCty : null;
+
+        $row = $query->findById($id, $module, $cty);
+        if (null === $row) {
+            return response()->json(['message' => "Không tìm thấy bút toán kết chuyển id '{$id}'."], 404);
+        }
+        $get = static fn (string $k): string => (string) (is_array($row) ? ($row[$k] ?? '') : ($row->{$k} ?? ''));
+
+        try {
+            $query->delete($get('stt'), $get('tk'), $get('tk_du'), $module ?? 'GL', $cty);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá bút toán kết chuyển id '{$id}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'stt'       => ['required', 'integer', 'min:1'],
+            'ten_bt'    => ['required', 'string', 'max:255'],
+            'tk'        => ['required', 'string', 'max:20'],
+            'loai_kc'   => ['required', 'string', 'max:5'],
+            'tk_du'     => ['nullable', 'string', 'max:20'],
+            'so_ct'     => ['nullable', 'string', 'max:50'],
+            'old_tk'    => ['nullable', 'string', 'max:20'],
+            'old_tk_du' => ['nullable', 'string', 'max:20'],
+            'moduleid'  => ['nullable', 'string', 'max:5'],
+            'kc_spct'   => ['nullable', 'boolean'],
+            'kc_bp'     => ['nullable', 'boolean'],
+            'kc_hd'     => ['nullable', 'boolean'],
+            'kc_phi'    => ['nullable', 'boolean'],
+            'kc_dt_ps'  => ['nullable', 'boolean'],
+            'kc_lo'     => ['nullable', 'boolean'],
+            'ksd'       => ['nullable', 'boolean'],
+            'ma_cty'    => ['nullable', 'string', 'max:3'],
+        ]);
+    }
 }

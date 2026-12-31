@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\Gl\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsGLDelDMKC;
 use Diepxuan\Simba\StoredProcedures\AsGLGetDMKC;
+use Diepxuan\Simba\StoredProcedures\AsGLInsDMKC;
+use Diepxuan\Simba\StoredProcedures\AsGLUpdDMKC;
 use Illuminate\Support\Collection;
 
 /**
@@ -42,7 +45,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asGLGetDMKC` (pMa_cty, pModuleid, pStruct).
  */
-final class GldmkcQuery
+class GldmkcQuery
 {
     use ResolvesCompany;
 
@@ -107,5 +110,122 @@ final class GldmkcQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Tạo bút toán kết chuyển (asGLInsDMKC) — task 551.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,stt:int,ret:int}
+     */
+    public function create(array $data, ?string $moduleid = null, ?string $maCty = null, string $user = ''): array
+    {
+        return $this->persist(AsGLInsDMKC::class, $data, $moduleid, $maCty, $user, false);
+    }
+
+    /**
+     * Cập nhật bút toán kết chuyển (asGLUpdDMKC) — task 551.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,stt:int,ret:int}
+     */
+    public function update(array $data, ?string $moduleid = null, ?string $maCty = null, string $user = ''): array
+    {
+        return $this->persist(AsGLUpdDMKC::class, $data, $moduleid, $maCty, $user, true);
+    }
+
+    /**
+     * Xoá bút toán kết chuyển (asGLDelDMKC) — task 551.
+     *
+     * Web gửi pMa_ct 'GL3', pModuleID, pTk, pTk_du, pSTT.
+     */
+    public function delete(string $stt, string $tk, string $tkDu, string $moduleid = 'GL', ?string $maCty = null): bool
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsGLDelDMKC::call([
+            'pMa_cty'   => $companyCode,
+            'pModuleID' => strtoupper(trim($moduleid)) ?: self::DEFAULT_MODULE,
+            'pTk'       => trim($tk),
+            'pTk_du'    => trim($tkDu),
+            'pMa_ct'    => 'GL3',
+            'pSTT'      => (int) $stt,
+        ]);
+        $first = \is_object($res) && method_exists($res, 'first') ? $res->first() : $res;
+        $ret = \is_array($first) ? (int) ($first['pRet'] ?? 0) : (int) (is_object($first) ? ($first->pRet ?? 0) : 0);
+        if (50004 === $ret) {
+            throw new \InvalidArgumentException('Không thể xoá: bút toán đã phát sinh chứng từ GLCT (pRet=50004).');
+        }
+        if (0 !== $ret && 1 !== $ret) {
+            throw new \InvalidArgumentException("Không thể xoá bút toán kết chuyển (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,stt:int,ret:int}
+     */
+    private function persist(string $spClass, array $data, ?string $moduleid, ?string $maCty, string $user, bool $isEdit): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $module = strtoupper(trim((string) ($moduleid ?? $data['moduleid'] ?? ''))) ?: self::DEFAULT_MODULE;
+        $stt = (int) ($data['stt'] ?? 0);
+        if ($stt < 1) {
+            throw new \InvalidArgumentException('Thiếu `stt`.');
+        }
+        $tenBt = trim((string) ($data['ten_bt'] ?? ''));
+        $tk = trim((string) ($data['tk'] ?? ''));
+        $loaiKc = trim((string) ($data['loai_kc'] ?? ''));
+        if ('' === $tenBt || '' === $tk || '' === $loaiKc) {
+            throw new \InvalidArgumentException('Thiếu `ten_bt`, `tk` hoặc `loai_kc`.');
+        }
+
+        $payload = [
+            'pMa_cty'   => $companyCode,
+            'pStt'      => $stt,
+            'pModuleID' => $module,
+            'pTen_bt'   => $tenBt,
+            'pLoai_kc'  => $loaiKc,
+            'pKc_ps'    => false,
+            'pTk'       => $tk,
+            'pTk_du'    => trim((string) ($data['tk_du'] ?? '')),
+            'pKc_spct'  => (bool) ($data['kc_spct'] ?? false),
+            'pKc_bp'    => (bool) ($data['kc_bp'] ?? false),
+            'pKc_hd'    => (bool) ($data['kc_hd'] ?? false),
+            'pKc_phi'   => (bool) ($data['kc_phi'] ?? false),
+            'pKc_dt_ps' => (bool) ($data['kc_dt_ps'] ?? false),
+            'pKc_lo'    => (bool) ($data['kc_lo'] ?? false),
+            'pkSd'      => (bool) ($data['ksd'] ?? true),
+            'pCUser'    => $user,
+        ];
+        if ($isEdit) {
+            $payload['pso_ct'] = trim((string) ($data['so_ct'] ?? ''));
+            $payload['pOld_Tk'] = (string) ($data['old_tk'] ?? '');
+            $payload['pOld_Tk_du'] = (string) ($data['old_tk_du'] ?? '');
+        } else {
+            $payload['pSo_ct'] = trim((string) ($data['so_ct'] ?? ''));
+        }
+
+        $res = $spClass::call($payload);
+        $first = \is_object($res) && method_exists($res, 'first') ? $res->first() : $res;
+        $ret = \is_array($first) ? (int) ($first['pRet'] ?? 0) : (int) (is_object($first) ? ($first->pRet ?? 0) : 0);
+
+        if (50004 === $ret) {
+            throw new \InvalidArgumentException('Không lưu được: bút toán đã phát sinh dữ liệu (pRet=50004).');
+        }
+        if (0 !== $ret && 1 !== $ret && $ret < 0) {
+            throw new \InvalidArgumentException("Không lưu được bút toán kết chuyển (pRet={$ret}).");
+        }
+
+        return ['ok' => true, 'stt' => $stt, 'ret' => $ret];
     }
 }
