@@ -4,6 +4,10 @@
     'createUrl' => null,
     'editUrl'   => 'po.dict.ardmkh.edit',
     'emptyMsg'  => 'Không tìm thấy đối tượng nào.',
+    'showRenameModal' => false,
+    'renameOldMa'     => '',
+    'renameNewMa'     => '',
+    'renameError'     => null,
 ])
 
 @php
@@ -75,8 +79,12 @@
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">
                         @if ($module === 'CA') Tên nhân viên @elseif ($module === 'SO') Tên khách hàng @else Tên nhà cung cấp @endif
                     </th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Mã số thuế</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Địa chỉ</th>
-                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Điện thoại</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">ĐT</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Fax</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Email</th>
+                    <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Websites</th>
                     <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">Người GD</th>
                     @if ($module !== 'CA')
                         <th class="border-b border-gray-200 px-3 py-2 text-left font-medium text-gray-500">
@@ -92,8 +100,12 @@
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-500" x-text="index + 1"></td>
                         <td class="border-b border-gray-100 px-3 py-2 font-mono text-xs" x-text="row.ma_kh"></td>
                         <td class="border-b border-gray-100 px-3 py-2"><span class="font-medium text-gray-900" x-text="row.ten_kh"></span></td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.ma_so_thue"></td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="truncate(row.dia_chi, 40)"></td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.tel"></td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.fax"></td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.email"></td>
+                        <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.home_page"></td>
                         <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.nguoi_gd"></td>
                         @if ($module !== 'CA')
                             <td class="border-b border-gray-100 px-3 py-2 text-gray-600" x-text="row.{{ $module === 'SO' ? 'ma_nhkh' : 'ma_httt_po' }}"></td>
@@ -108,16 +120,49 @@
                                 <button type="button"
                                     @click="if (confirm('Bạn có chắc chắn muốn xóa ' + row.ten_kh + ' (' + row.ma_kh + ')?')) $wire.deleteDoiTuong(row.ma_kh)"
                                     class="rounded bg-red-100 px-2 py-1 text-xs text-red-700 hover:bg-red-200">Xóa</button>
+                                <button type="button"
+                                    @click="$wire.openRename(row.ma_kh)"
+                                    class="rounded bg-sky-100 px-2 py-1 text-xs text-sky-700 hover:bg-sky-200">Đổi mã</button>
                             </div>
                         </td>
                     </tr>
                 </template>
                 <template x-if="filtered.length === 0">
-                    <tr><td colspan="{{ $module === 'CA' ? 7 : 8 }}" class="px-3 py-8 text-center text-gray-500">{{ $emptyMsg }}</td></tr>
+                    <tr><td colspan="{{ $module === 'CA' ? 12 : 13 }}" class="px-3 py-8 text-center text-gray-500">{{ $emptyMsg }}</td></tr>
                 </template>
             </tbody>
         </table>
     </div>
+
+    {{-- Đổi mã (Doi ma / Change code) — theo ảnh SimbaERP ardmkh-doi-ma.webp. --}}
+    @if ($showRenameModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+            <div class="w-full max-w-md rounded-lg border border-gray-200 bg-white p-4 shadow-xl">
+                <h3 class="text-base font-semibold text-gray-900">Doi ma / Change code</h3>
+                @if ($renameError ?? null)
+                    <div class="mt-2 rounded border border-red-200 bg-red-50 p-2 text-xs text-red-700">{{ $renameError }}</div>
+                @endif
+                <div class="mt-3 grid gap-2">
+                    <label class="block text-sm">
+                        <span class="text-gray-600">Mã cũ</span>
+                        <input type="text" value="{{ $renameOldMa ?? '' }}" disabled
+                            class="mt-1 w-full rounded-md border-gray-300 bg-gray-50 text-sm shadow-sm" />
+                    </label>
+                    <label class="block text-sm">
+                        <span class="text-gray-600">Mã mới</span>
+                        <input type="text" wire:model="renameNewMa"
+                            class="mt-1 w-full rounded-md border-gray-300 text-sm shadow-sm" />
+                    </label>
+                </div>
+                <div class="mt-4 flex gap-2 border-t border-gray-100 pt-3">
+                    <button type="button" wire:click="submitRename"
+                        class="rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700">Nhận</button>
+                    <button type="button" wire:click="closeRename"
+                        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">Huỷ</button>
+                </div>
+            </div>
+        </div>
+    @endif
 
 </div>
 
@@ -161,6 +206,7 @@
                             const haystack = [
                                 row.ma_kh, row.ten_kh, row.dia_chi,
                                 row.tel, row.ma_so_thue, row.nguoi_gd,
+                                row.fax, row.email, row.home_page,
                             ].map((v) => window.PortalSearch.normalize(v || '')).join(' ');
                             return window.PortalSearch.matchesSubsequence(haystack, needle);
                         });

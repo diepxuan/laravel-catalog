@@ -32,6 +32,17 @@ class Ardmkh extends Component
     /** Toàn bộ rows sau khi normalize; view dùng Alpine filter, không dùng pagination. */
     public array $rows = [];
 
+    /** Đổi mã (Doi ma / Change code) — modal state. */
+    public bool $showRenameModal = false;
+
+    public string $renameOldMa = '';
+
+    public string $renameNewMa = '';
+
+    public ?string $renameMessage = null;
+
+    public ?string $renameError = null;
+
     public function mount(): void
     {
         $this->maCty = \Diepxuan\Catalog\Support\CompanyCode::optional();
@@ -73,12 +84,60 @@ class Ardmkh extends Component
         }
     }
 
+    public function openRename(string $maKh): void
+    {
+        $this->renameOldMa = $maKh;
+        $this->renameNewMa = $maKh;
+        $this->renameMessage = null;
+        $this->renameError = null;
+        $this->showRenameModal = true;
+    }
+
+    public function closeRename(): void
+    {
+        $this->showRenameModal = false;
+        $this->renameError = null;
+    }
+
+    public function submitRename(): void
+    {
+        $this->renameError = null;
+        $this->renameMessage = null;
+
+        $old = trim($this->renameOldMa);
+        $new = trim($this->renameNewMa);
+        if ('' === $new || $new === $old) {
+            $this->renameError = 'Mã mới không được rỗng và phải khác mã cũ.';
+
+            return;
+        }
+
+        try {
+            \Diepxuan\Simba\StoredProcedures\AsDoiMa::call([
+                'pMa_Cty' => $this->maCty,
+                'pCode_name' => 'MA_KH',
+                'pOldValue' => $old,
+                'pNewValue' => $new,
+                'pTable_name' => 'ARDMKH',
+            ]);
+            $this->renameMessage = "Đã đổi mã {$old} thành {$new}.";
+            $this->showRenameModal = false;
+            $this->rows = $this->loadAllRows();
+        } catch (\Throwable $e) {
+            $this->renameError = $e->getMessage();
+        }
+    }
+
     public function render(): View
     {
         return view($this->listView(), [
             'rows'   => $this->rows,
             'maCty'  => $this->maCty,
             'module' => $this->moduleLabel(),
+            'showRenameModal' => $this->showRenameModal,
+            'renameOldMa'     => $this->renameOldMa,
+            'renameNewMa'     => $this->renameNewMa,
+            'renameError'     => $this->renameError,
         ])->layout('catalog::layouts.app');
     }
 
@@ -153,6 +212,10 @@ class Ardmkh extends Component
             'ma_httt_po' => $item->ma_httt_po ?? $item->MA_HTTT_PO ?? '',
             'ma_so_thue' => $item->ma_so_thue ?? $item->MA_SO_THUE ?? '',
             'ma_nhkh'    => $item->ma_nhkh ?? $item->MA_NHKH ?? '',
+            'fax'        => $item->fax ?? $item->FAX ?? '',
+            'email'      => $item->email ?? $item->EMAIL ?? '',
+            'home_page'  => $item->home_page ?? $item->HOME_PAGE ?? '',
+            'loai'       => $item->loai ?? $item->LOAI ?? '',
         ]));
     }
 }
