@@ -37,7 +37,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
  * - GET /api/v1/ca/dict/sidmnt          danh sách (`?search=`)
  * - GET /api/v1/ca/dict/sidmnt/{ma_nt}  chi tiết
  */
-final class SidmntController
+class SidmntController
 {
     /**
      * GET /api/v1/ca/dict/sidmnt
@@ -71,5 +71,74 @@ final class SidmntController
         }
 
         return new SidmntResource($row);
+    }
+
+    /**
+     * POST /api/v1/ca/dict/sidmnt — tạo ngoại tệ (task 537).
+     */
+    public function store(Request $request, SidmntQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->create($data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể tạo '{$result['ma_nt']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã tạo ngoại tệ '{$result['ma_nt']}'."], 201);
+    }
+
+    /**
+     * PUT /api/v1/ca/dict/sidmnt/{ma_nt} — cập nhật (task 537).
+     */
+    public function update(Request $request, string $maNt, SidmntQuery $query): JsonResponse
+    {
+        $data = $this->validatePayload($request);
+
+        try {
+            $result = $query->update($maNt, $data, $data['ma_cty'] ?? null, (string) ($request->user()?->name ?? ''));
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        if (!$result['ok']) {
+            return response()->json(['message' => "Không thể cập nhật '{$result['ma_nt']}'.", 'ret' => $result['ret']], 422);
+        }
+
+        return response()->json(['message' => "Đã cập nhật ngoại tệ '{$result['ma_nt']}'."]);
+    }
+
+    /**
+     * DELETE /api/v1/ca/dict/sidmnt/{ma_nt} — xoá (task 537).
+     */
+    public function destroy(string $maNt, Request $request, SidmntQuery $query): JsonResponse
+    {
+        $maCty = $request->query('ma_cty');
+
+        try {
+            $query->delete($maNt, \is_string($maCty) ? $maCty : null);
+        } catch (\InvalidArgumentException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+
+        return response()->json(['message' => "Đã xoá ngoại tệ '{$maNt}'."]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validatePayload(Request $request): array
+    {
+        return $request->validate([
+            'ma_nt'  => ['required', 'string', 'max:10'],
+            'ten_nt' => ['required', 'string', 'max:255'],
+            'ksd'    => ['nullable', 'boolean'],
+            'ma_cty' => ['nullable', 'string', 'max:3'],
+        ]);
     }
 }

@@ -13,7 +13,10 @@ declare(strict_types=1);
 namespace Diepxuan\Catalog\Queries\Ca\Dict;
 
 use Diepxuan\Catalog\Queries\Concerns\ResolvesCompany;
+use Diepxuan\Simba\StoredProcedures\AsSIDelDMNT;
 use Diepxuan\Simba\StoredProcedures\AsSIGetDMNT;
+use Diepxuan\Simba\StoredProcedures\AsSIInsDMNT;
+use Diepxuan\Simba\StoredProcedures\AsSIUpdDMNT;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,7 +34,7 @@ use Illuminate\Support\Collection;
  *
  * Nguồn dữ liệu: `asSIGetDMNT` (pMa_cty, pMa_nt, pStruct).
  */
-final class SidmntQuery
+class SidmntQuery
 {
     use ResolvesCompany;
 
@@ -80,5 +83,83 @@ final class SidmntQuery
     private function value(object $row, string $key): mixed
     {
         return $row->{$key} ?? $row->{strtoupper($key)} ?? null;
+    }
+
+    /**
+     * Tạo ngoại tệ (asSIInsDMNT) — task 537.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nt:string,ret:int}
+     */
+    public function create(array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim((string) ($data['ma_nt'] ?? '')));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nt`.');
+        }
+
+        return $this->persist(AsSIInsDMNT::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Cập nhật ngoại tệ (asSIUpdDMNT) — task 537.
+     *
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nt:string,ret:int}
+     */
+    public function update(string $maNt, array $data, ?string $maCty = null, string $user = ''): array
+    {
+        $ma = strtoupper(trim($maNt));
+        if ('' === $ma) {
+            throw new \InvalidArgumentException('Thiếu `ma_nt`.');
+        }
+
+        return $this->persist(AsSIUpdDMNT::class, $ma, $data, $maCty, $user);
+    }
+
+    /**
+     * Xoá ngoại tệ (asSIDelDMNT) — task 537.
+     */
+    public function delete(string $maNt, ?string $maCty = null): bool
+    {
+        $ma = strtoupper(trim($maNt));
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = AsSIDelDMNT::call(['pMa_cty' => $companyCode, 'pMa_nt' => $ma]);
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+        if (0 !== (int) $ret) {
+            throw new \InvalidArgumentException("Không thể xoá ngoại tệ '{$ma}' (pRet={$ret}).");
+        }
+
+        return true;
+    }
+
+    /**
+     * @param class-string $spClass
+     * @param array<string, mixed> $data
+     *
+     * @return array{ok:bool,ma_nt:string,ret:int}
+     */
+    private function persist(string $spClass, string $ma, array $data, ?string $maCty, string $user): array
+    {
+        $companyCode = $this->resolveCompanyCode($maCty);
+        $this->assertCompanyAccess($companyCode);
+
+        $res = $spClass::call([
+            'pMa_cty' => $companyCode,
+            'pMa_nt'  => $ma,
+            'pTen_nt' => trim((string) ($data['ten_nt'] ?? '')),
+            'pKsd'    => (bool) ($data['ksd'] ?? true),
+            'pLUser'  => $user,
+        ]);
+
+        $first = $res->first();
+        $ret = is_array($first) ? ($first['pRet'] ?? 0) : ($first->pRet ?? 0);
+
+        return ['ok' => 0 === (int) $ret, 'ma_nt' => $ma, 'ret' => (int) $ret];
     }
 }
