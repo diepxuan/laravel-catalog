@@ -22,5 +22,5 @@ namespace Diepxuan\Catalog\Http\Livewire\So\Rpt;
 class Sorptbk02062005 extends Sorptbk02
 {
     /** Loai phieu/bao cao mac dinh — sysReportInfo.par0 cua mau 03. */
-    public ?string $pMa_ct = 'SO3';
+    public string $pMa_ct = 'SO3';
 }

@@ -23,5 +23,5 @@ namespace Diepxuan\Catalog\Http\Livewire\So\Rpt;
 class Sorptbk02062059 extends Sorptbk02
 {
     /** loai phieu loc — sysReportInfo.par0 cua mau 04. */
-    public ?string $pMa_ct = 'SO4';
+    public string $pMa_ct = 'SO4';
 }
