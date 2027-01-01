@@ -23,5 +23,8 @@ namespace Diepxuan\Catalog\Http\Livewire\Po\Rpt;
 class Porptth01102065 extends Porptth01
 {
     /** loai phieu loc — sysReportInfo.par0 cua mau 07. */
+    /** Mẫu báo cáo (sysReportInfo.ma_mau = '07'). */
+    public ?string $pMau = '07';
+
     public ?string $pMa_ct = 'PO4';
 }
