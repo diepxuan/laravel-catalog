@@ -809,7 +809,7 @@ abstract class AbstractReport extends Component
             return $row;
         }
 
-        $translated = self::SYS_MESSAGES[$message] ?? null;
+        $translated = self::SYS_MESSAGES[$message] ?? self::sysMessageFromDb($message);
 
         if (null === $translated) {
             return $row;
@@ -822,6 +822,41 @@ abstract class AbstractReport extends Component
         }
 
         return $row;
+    }
+
+    /**
+     * Tra nhan tieng Viet cua message `#...` tu bang `sysLangSysMessageResx`.
+     *
+     * Truoc day chi map cung 4 key trong SYS_MESSAGES -> cac key khac (vd
+     * `#GLRpt_DD` = "Dư đầu", `#GLRpt_CSPS` = "Cộng số phát sinh") hien thi
+     * nguyen key tho tren UI. Nay doc them bang resx (co cache static) de
+     * phu het cac key SimbaERP dinh nghia.
+     */
+    protected static function sysMessageFromDb(string $message): ?string
+    {
+        static $cache = null;
+
+        if (null === $cache) {
+            $cache = [];
+
+            try {
+                $rows = \Illuminate\Support\Facades\DB::connection('sqlsrv')
+                    ->table('sysLangSysMessageResx')
+                    ->where('language', 'vi-VN')
+                    ->get(['ID', 'value']);
+                foreach ($rows as $row) {
+                    $id = (string) ($row->ID ?? '');
+                    $value = (string) ($row->value ?? '');
+                    if ('' !== $id && '' !== $value) {
+                        $cache[$id] = $value;
+                    }
+                }
+            } catch (\Throwable) {
+                $cache = [];
+            }
+        }
+
+        return $cache[$message] ?? null;
     }
 
     protected function spShortName(): string
