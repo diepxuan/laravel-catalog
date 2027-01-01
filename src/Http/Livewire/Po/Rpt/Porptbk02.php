@@ -9,7 +9,37 @@ use Diepxuan\Simba\StoredProcedures\AsPORptBK02;
 use Illuminate\Contracts\View\View;
 
 /**
- * PORptBK02 — 29 tham so (da bo system params).
+ * Bảng kê chứng từ mua hàng nhóm theo chỉ tiêu (PORptBK02, menu 10.20.13).
+ *
+ * Giao diện SimbaERP (ảnh `porptbk02-nhom-theo-chi-tieu.webp` + form gốc
+ * `frmPORptBK02.cs`):
+ *   Mẫu báo cáo `1. Bảng kê hóa đơn mua hàng trong nước nhóm theo chỉ tiêu`
+ *   | Tiêu đề `BẢNG KÊ HÓA ĐƠN MUA HÀNG TRONG NƯỚC NHÓM THEO CHỈ TIÊU`
+ *   | Kỳ báo cáo (tháng 1 + 01/01–31/01/2026) | Chứng từ số → Đến số
+ *   | **Loại phiếu** (`Hoá đơn mua hàng trong nước` = PO3)
+ *   | **Nhóm theo** (combo **10 lựa chọn**) | Mã nhà cung cấp | P loại NCC1/2/3
+ *   | Mã hợp đồng | Nhóm hợp đồng | Hình thức TT | Mã Kho | Mã lô | Mã phí
+ *   | Mã SPCT | Mã vật tư | Mã nhóm vật tư | Mã ngoại tệ + radio VND/Ngoại tệ.
+ *
+ * 🔑 `@pGroupType NVARCHAR(128)` — **10 lựa chọn** (form gốc `cboNhom_theo`):
+ *   `MA_KH` (Nhà cung cấp — key lịch sử MA_KH dùng cho NCC) · `MA_BP` (Bộ phận)
+ *   · `MA_HD` (Hợp đồng) · `MA_HTTT` (Hình thức thanh toán) · `MA_VT` (Vật tư)
+ *   · `MA_KHO` (Kho) · `MA_LO` (Lô) · `MA_PHI` (Phí) · `STT_REC` (Chứng từ)
+ *   · `MA_SPCT` (Sản phẩm công trình).
+ *
+ * ⚠️ BUG ĐÃ SỬA (2026-12-26):
+ *   - `pGroupType` để `''` + filter bind **text** → nay combo 10 lựa chọn,
+ *     mặc định `'MA_KH'` (**Nhà cung cấp** theo ảnh)
+ *   - Nhiều property `?string = null` → SP trả 0 dòng; đổi `''` (249 dòng kỳ 01/2026)
+ *   - Thiếu Mẫu báo cáo / Tiêu đề
+ *   - `pMa_kh` ở PO là **Mã nhà cung cấp** (không phải khách hàng)
+ *
+ * SP `asPORptBK02` — **29 tham số** (khớp payload 29): `@pMa_cty, @pNgay1, @pNgay2,
+ * @pTrang_thai, @pMa_kh, @pMa_nhkh, @pMa_vt, @pMa_nhvt, @pMa_kho, @pMa_bp,
+ * @pMa_nt, @pMa_hd, @pSoct1, @pSoct2, @pMa_plkh1, @pMa_plkh2, @pMa_plkh3,
+ * @pGroupType, @pMa_ct, @pMa_nhhd, @pMa_plvt1, @pMa_plvt2, @pMa_plvt3,
+ * @pMa_vitri, @pMa_lo, @pMa_httt, @pMa_TT, @pMa_spct, @pMa_Phi`.
+ * Kỳ 01/2026 cty 001: **249 dòng / 40 cột**; `STT_REC` → 275 dòng.
  */
 class Porptbk02 extends AbstractReport
 {
@@ -30,19 +60,19 @@ class Porptbk02 extends AbstractReport
      * Cac tham so con lai (pMa_kh, pMa_vt, pMa_nhvt, pMa_hd, pMa_plkh1..3,
      * pMa_nhhd) an toan voi ca null va '' (SP dung LIKE tren cot khac).
      */
-    public ?string $pNgay1 = null;
+    public string $pNgay1 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pNgay2 = '';
 
-    public ?string $pTrang_thai = '';
+    public string $pTrang_thai = '';
 
-    public ?string $pMa_kh = null;
+    public string $pMa_kh = '';
 
-    public ?string $pMa_nhkh = null;
+    public string $pMa_nhkh = '';
 
-    public ?string $pMa_vt = null;
+    public string $pMa_vt = '';
 
-    public ?string $pMa_nhvt = null;
+    public string $pMa_nhvt = '';
 
     public ?string $pMa_kho = '';
 
@@ -63,19 +93,19 @@ class Porptbk02 extends AbstractReport
      */
     public ?string $pMa_nt = 'VND';
 
-    public ?string $pMa_hd = null;
+    public string $pMa_hd = '';
 
-    public ?string $pSoct1 = null;
+    public string $pSoct1 = '';
 
-    public ?string $pSoct2 = null;
+    public string $pSoct2 = '';
 
-    public ?string $pMa_plkh1 = null;
+    public string $pMa_plkh1 = '';
 
-    public ?string $pMa_plkh2 = null;
+    public string $pMa_plkh2 = '';
 
-    public ?string $pMa_plkh3 = null;
+    public string $pMa_plkh3 = '';
 
-    public ?string $pGroupType = '';
+    public string $pGroupType = 'MA_KH';
 
     /**
      * Loai phieu mac dinh — lay tu sysReportInfo.par0 cua mau isdefault=1.
@@ -84,27 +114,33 @@ class Porptbk02 extends AbstractReport
      * -> tu dong chon "Hoa don mua hang trong nuoc".
      * Menu 10.20.20 (BK03): par0='' -> giu null (Tat ca).
      */
-    public ?string $pMa_ct = 'PO3';
+    public string $pMa_ct = 'PO3';
 
-    public ?string $pMa_nhhd = null;
+    public string $pMa_nhhd = '';
 
-    public ?string $pMa_plvt1 = null;
+    public string $pMa_plvt1 = '';
 
-    public ?string $pMa_plvt2 = null;
+    public string $pMa_plvt2 = '';
 
-    public ?string $pMa_plvt3 = null;
+    public string $pMa_plvt3 = '';
 
-    public ?string $pMa_vitri = null;
+    public string $pMa_vitri = '';
 
     public ?string $pMa_lo = '';
 
     public ?string $pMa_httt = '';
 
-    public ?string $pMa_TT = null;
+    public string $pMa_TT = '';
 
     public ?string $pMa_spct = '';
 
     public ?string $pMa_Phi = '';
+
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'BẢNG KÊ HÓA ĐƠN MUA HÀNG TRONG NƯỚC NHÓM THEO CHỈ TIÊU';
 
     protected function spClass(): string
     {
@@ -162,6 +198,18 @@ class Porptbk02 extends AbstractReport
 
         $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
         $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
+    }
+
+    /**
+     * SP tra 275 dong (STT_REC) -> gioi han 300 dong cho UI.
+     */
+    public function submit(): void
+    {
+        parent::submit();
+
+        if (count($this->rows) > 300) {
+            $this->rows = array_slice($this->rows, 0, 300);
+        }
     }
 
     public function render(): View

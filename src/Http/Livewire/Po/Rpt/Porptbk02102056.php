@@ -23,5 +23,5 @@ namespace Diepxuan\Catalog\Http\Livewire\Po\Rpt;
 class Porptbk02102056 extends Porptbk02
 {
     /** loai phieu loc — sysReportInfo.par0 cua mau 08. */
-    public ?string $pMa_ct = 'PO5';
+    public string $pMa_ct = 'PO5';
 }
