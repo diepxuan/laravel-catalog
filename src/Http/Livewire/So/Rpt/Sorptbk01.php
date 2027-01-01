@@ -41,7 +41,9 @@ class Sorptbk01 extends Component
 
     public ?string $pNgay1    = null;
     public ?string $pNgay2    = null;
-    public ?string $pMa_ct    = '';
+    /** Loai phieu — form goc `cboLoaiPhieu.SelectedValue = MyReportInfo.par0`.
+     *  Menu 06.20.02 (mau 03) par0 = SO3; alias 06.20.53 = SO4, 06.20.56 = SO5. */
+    public ?string $pMa_ct    = 'SO3';
     public ?string $pTrang_thai = '';
     public ?string $pSoct1    = '';
     public ?string $pSoct2    = '';
@@ -66,7 +68,14 @@ class Sorptbk01 extends Component
     public ?string $pMa_nvkd  = '';
     public ?string $pMa_spct  = '';
     public ?string $pMa_nt    = '';
-    public ?string $pTieu_de  = 'Bảng kê chứng từ bán hàng';
+    /** Tieu de bao cao — theo anh SimbaERP. */
+    public ?string $pTieu_de  = 'BẢNG KÊ HÓA ĐƠN BÁN HÀNG';
+
+    /** Radio chon loai tien: 'VND' hoac 'NT' (anh: (•) VND). */
+    public ?string $pLoaiNt   = 'VND';
+
+    /** Mau bao cao (sysReportInfo.ma_mau): 03 / 04 / 05. */
+    public ?string $pMau      = '03';
     public ?string $errorMessage = null;
 
     /** @var list<array{ma_ct:string,ten_ct:string}> */
@@ -110,6 +119,15 @@ class Sorptbk01 extends Component
         $this->pTieu_de     ??= 'Bảng kê chứng từ bán hàng';
         $this->voucherTypes  = $this->loadVoucherTypes();
         $this->clearData();
+    }
+
+    public function updatedPLoaiNt(string $value): void
+    {
+        if ('VND' === $value) {
+            $this->pMa_nt = 'VND';
+        } elseif ('VND' === $this->pMa_nt) {
+            $this->pMa_nt = '';
+        }
     }
 
     public function submit(): void

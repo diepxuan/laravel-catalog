@@ -24,4 +24,7 @@ class Sorptbk01062053 extends Sorptbk01
 {
     /** loai phieu loc — sysReportInfo.par0 cua mau 04. */
     public ?string $pMa_ct = 'SO4';
+
+    /** Mau bao cao — khop sysReportInfo.ma_mau = 04 (UI-only). */
+    public ?string $pMau = '04';
 }

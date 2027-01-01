@@ -19,6 +19,18 @@
 
         <x-slot:content>
             <div x-show="activeTab === 'filter'" class="space-y-3 pt-2">
+                {{-- Thu tu + nhan theo anh SimbaERP `sorptbk01-bang-ke-ban-hang-loc.webp`
+                     + form goc frmSORptBK01.cs (7 field VISIBLE=false trong form:
+                     Trang thai, Nhom KH, P.loai VT1/2/3, Ma vi tri, Dieu khoan TT
+                     -> giu hidden de payload du 28 tham so). --}}
+
+                <div class="grid grid-cols-3 items-center gap-4">
+                    <label class="text-right text-sm text-gray-700">Mẫu báo cáo</label>
+                    <div class="col-span-2">
+                        <input class="w-full max-w-[120px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMau" placeholder="03" />
+                    </div>
+                </div>
+
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Tiêu đề</label>
                     <div class="col-span-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-1.5 text-sm text-gray-700">
@@ -27,7 +39,7 @@
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Thời gian</label>
+                    <label class="text-right text-sm text-gray-700">Kỳ báo cáo</label>
                     <div class="col-span-2">
                         @livewire('catalog::component.timer', key('sorptbk01-timer'))
                         <x-input-error for="pNgay1" class="mt-1" />
@@ -35,44 +47,28 @@
                     </div>
                 </div>
 
-                <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Chứng từ</h4>
+                <div class="grid grid-cols-3 items-center gap-4">
+                    <label class="text-right text-sm text-gray-700">Chứng từ số</label>
+                    <div class="col-span-2 flex items-center gap-2">
+                        <input class="w-[140px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pSoct1" />
+                        <span class="text-sm text-gray-500">đến số</span>
+                        <input class="w-[140px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pSoct2" />
+                    </div>
+                </div>
 
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Loại phiếu</label>
                     <div class="col-span-2">
-                        <select wire:model="pMa_ct" class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        {{-- form goc cboLoaiPhieu.SelectedValue = MyReportInfo.par0
+                             (06.20.02 -> SO3; alias 06.20.53 -> SO4, 06.20.56 -> SO5) --}}
+                        <select wire:model="pMa_ct" class="w-full max-w-[260px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
                             <option value="">Tất cả</option>
                             @foreach ($voucherTypes as $voucherType)
-                                <option value="{{ $voucherType['ma_ct'] }}">
-                                    {{ $voucherType['ten_ct'] }} ({{ $voucherType['ma_ct'] }})
-                                </option>
+                                <option value="{{ $voucherType['ma_ct'] }}">{{ $voucherType['ten_ct'] }}</option>
                             @endforeach
                         </select>
                     </div>
                 </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Trạng thái</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pTrang_thai" placeholder="Để trống = tất cả" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Số chứng từ từ</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pSoct1" placeholder="Ví dụ: HD0001" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Số chứng từ đến</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pSoct2" placeholder="Để trống = hết kỳ" />
-                    </div>
-                </div>
-
-                <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Khách hàng</h4>
 
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Mã khách hàng</label>
@@ -81,150 +77,35 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Nhóm khách hàng</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_nhkh" />
+                @foreach ([['P.loại KH1','pMa_plkh1'],['P.loại KH2','pMa_plkh2'],['P.loại KH3','pMa_plkh3'],['Mã hợp đồng','pMa_hd'],['Nhóm hợp đồng','pMa_nhhd'],['Mã vật tư','pMa_vt'],['Nhóm vật tư','pMa_nhvt'],['Mã bộ phận','pMa_bp'],['Mã NVKD','pMa_nvkd'],['Hình thức TT','pMa_httt'],['Mã SPCT','pMa_spct'],['Mã kho','pMa_kho'],['Mã lô','pMa_lo']] as [$label, $prop])
+                    <div class="grid grid-cols-3 items-center gap-4">
+                        <label class="text-right text-sm text-gray-700">{{ $label }}</label>
+                        <div class="col-span-2">
+                            <input class="w-full max-w-[200px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="{{ $prop }}" />
+                        </div>
                     </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Phân loại KH 1</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_plkh1" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Phân loại KH 2</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_plkh2" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Phân loại KH 3</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_plkh3" />
-                    </div>
-                </div>
-
-                <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Hợp đồng</h4>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Mã hợp đồng</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_hd" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Nhóm hợp đồng</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_nhhd" />
-                    </div>
-                </div>
-
-                <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Vật tư</h4>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Mã vật tư</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-indmvt wire:model="pMa_vt" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Nhóm vật tư</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_nhvt" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Phân loại VT 1</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_plvt1" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Phân loại VT 2</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_plvt2" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Phân loại VT 3</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_plvt3" />
-                    </div>
-                </div>
-
-                <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kho và điều kiện khác</h4>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Kho</label>
-                    <div class="col-span-2">
-                        <livewire:catalog::component.input-indmkho wire:model="pMa_kho" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Vị trí</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_vitri" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Lô</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_lo" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Hình thức thanh toán</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_httt" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Điều khoản thanh toán</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_dktt" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Bộ phận</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_bp" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Nhân viên kinh doanh</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_nvkd" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Sản phẩm chi tiết</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_spct" />
-                    </div>
-                </div>
+                @endforeach
 
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Mã ngoại tệ</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_nt" placeholder="Để trống = VND" />
+                    <div class="col-span-2 flex items-center gap-4">
+                        <input class="w-[120px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500" wire:model="pMa_nt" />
+                        <span class="flex items-center gap-3 text-sm text-gray-700">
+                            <label class="inline-flex items-center gap-1"><input type="radio" wire:model.live="pLoaiNt" value="VND" class="text-blue-600" /> VND</label>
+                            <label class="inline-flex items-center gap-1"><input type="radio" wire:model.live="pLoaiNt" value="NT" class="text-blue-600" /> Ngoại tệ</label>
+                        </span>
                     </div>
+                </div>
+
+                {{-- 7 field VISIBLE=false trong form goc -> hidden, payload du 28 tham so. --}}
+                <div class="hidden">
+                    <input wire:model="pTrang_thai" />
+                    <input wire:model="pMa_nhkh" />
+                    <input wire:model="pMa_plvt1" />
+                    <input wire:model="pMa_plvt2" />
+                    <input wire:model="pMa_plvt3" />
+                    <input wire:model="pMa_vitri" />
+                    <input wire:model="pMa_dktt" />
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4 pt-1">
