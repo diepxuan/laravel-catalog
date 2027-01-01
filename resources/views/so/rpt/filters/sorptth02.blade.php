@@ -1,21 +1,74 @@
+{{-- Tổng hợp bán hàng theo kỳ — menu 06.20.11 / 06.20.71 / 06.20.74 (SORptTH02).
+     Form gốc frmSORptTH02.cs:
+     Mẫu báo cáo | Tiêu đề | Từ tháng | Năm | Số kỳ | Loại (tháng/quý/năm)
+     | Loại chứng từ (asSIGetDmSo_ct) | Mã ngoại tệ + checkbox Ngoại tệ. --}}
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kỳ báo cáo</h4>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mẫu báo cáo</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMau" placeholder="01" />
+    </div>
+</div>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pThang</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pThang" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pNam</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pNam" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pSo_ky</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSo_ky" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Tiêu đề</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[440px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTieu_de" />
+    </div>
+</div>
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kho và điều kiện khác</h4>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Từ tháng</label>
+    <div class="col-span-2">
+        <input type="number" min="1" max="12" class="w-[100px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pThang" />
+        <x-input-error for="pThang" class="mt-1" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Năm</label>
+    <div class="col-span-2">
+        <input type="number" min="1900" max="2100" class="w-[110px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pNam" />
+        <x-input-error for="pNam" class="mt-1" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Số kỳ</label>
+    <div class="col-span-2">
+        <input type="number" min="1" class="w-[100px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSo_ky" />
+        <x-input-error for="pSo_ky" class="mt-1" />
+    </div>
+</div>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_nt</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_nt" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Loại</label>
+    <div class="col-span-2">
+        <select wire:model="pLoai" class="w-full max-w-[200px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+            <option value="THANG">Theo tháng</option>
+            <option value="QUY">Theo Quý</option>
+            <option value="NAM">Theo Năm</option>
+        </select>
+    </div>
+</div>
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Điều kiện khác</h4>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Loại chứng từ</label>
+    <div class="col-span-2">
+        <select wire:model="pLoai_CT" class="w-full max-w-[240px] rounded-md border-gray-300 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500">
+            <option value="">(Tất cả)</option>
+            <option value="SO1">Đơn đặt hàng</option>
+            <option value="SO3">Hoá đơn bán hàng</option>
+            <option value="SO4">Hàng bán bị trả lại</option>
+            <option value="SO5">Hoá đơn dịch vụ</option>
+        </select>
+    </div>
+</div>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pLoai</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pLoai" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pLoai_CT</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pLoai_CT" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pIs_NT</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pIs_NT" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">ploai</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="ploai" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">par</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="par" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">p2</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="p2" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pSoLoai</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSoLoai" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pSoQuy</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSoQuy" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã ngoại tệ</label>
+    <div class="col-span-2 flex items-center gap-4">
+        <input type="text" class="w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_nt" />
+        <label class="inline-flex items-center gap-1 text-sm text-gray-700">
+            <input type="checkbox" wire:model="pIs_NT" value="1" class="rounded text-blue-600" /> Ngoại tệ
+        </label>
+    </div>
+</div>
