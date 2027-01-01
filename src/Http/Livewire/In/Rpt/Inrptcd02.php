@@ -24,16 +24,22 @@ class Inrptcd02 extends Component
     public ?string $kind = null;
     public ?string $slug = null;
 
-    public ?string $pMa_vt = null;
-    public ?string $pMa_kho = null;
-    public ?string $pMa_vitri = null;
-    public ?string $pTk_vt = '1561';
-    public ?string $pMa_nhvt = null;
-    public ?string $pNgay = null;
-    public ?string $pDVT = '0';
+    public string $pMa_vt = '';
+    public string $pMa_kho = '';
+    public string $pMa_vitri = '';
+    public string $pTk_vt = '1561';
+    public string $pMa_nhvt = '';
+    public string $pNgay = '';
+    public string $pDVT = '0';
+
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'BÁO CÁO TỒN KHO ĐẦU KỲ';
     public bool $pNgoai_te = false;
     public bool $pDk_Ck = true;
-    public ?string $pMa_lo = null;
+    public string $pMa_lo = '';
     public bool $pQuaToiThieu = false;
     public bool $pQuaToiDa = false;
     public ?string $errorMessage = null;
@@ -54,7 +60,9 @@ class Inrptcd02 extends Component
         $this->module = $module;
         $this->kind = $kind;
         $this->slug = $slug;
-        $this->pNgay ??= now()->toDateString();
+        if ('' === (string) $this->pNgay) {
+            $this->pNgay = now()->toDateString();
+        }
         $this->rows = [];
     }
 

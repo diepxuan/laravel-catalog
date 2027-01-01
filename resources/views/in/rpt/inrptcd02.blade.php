@@ -20,18 +20,35 @@
         <x-slot:content>
             <div x-show="activeTab === 'filter'" class="space-y-3 pt-2">
                 <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Kiểu tồn</label>
-                    <div class="col-span-2 inline-flex items-center text-sm text-gray-700">
-                        <span class="pr-2">Đầu kỳ</span>
-                        <x-input-switch wire:model="pDk_Ck" />
-                        <span class="pl-2">Cuối kỳ</span>
+                    <label class="text-right text-sm text-gray-700">Mẫu báo cáo</label>
+                    <div class="col-span-2">
+                        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMau" placeholder="01" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 items-center gap-4">
+                    <label class="text-right text-sm text-gray-700">Tiêu đề</label>
+                    <div class="col-span-2">
+                        <input type="text" class="w-full max-w-[480px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTieu_de" />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-3 items-center gap-4">
+                    <label class="text-right text-sm text-gray-700">Tồn</label>
+                    <div class="col-span-2 flex items-center gap-4 text-sm text-gray-700">
+                        <label class="inline-flex items-center gap-1">
+                            <input type="radio" wire:model="pDk_Ck" value="1" class="text-blue-600" /> Đầu kỳ
+                        </label>
+                        <label class="inline-flex items-center gap-1">
+                            <input type="radio" wire:model="pDk_Ck" value="0" class="text-blue-600" /> Cuối kỳ
+                        </label>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Ngày</label>
                     <div class="col-span-2">
-                        <x-input-date class="w-full px-2 py-1 text-sm" wire:model="pNgay" />
+                        <x-input-date class="w-full max-w-[160px] px-2 py-1 text-sm" wire:model="pNgay" />
                         <x-input-error for="pNgay" class="mt-1" />
                     </div>
                 </div>
@@ -61,15 +78,7 @@
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Mã vị trí</label>
-                    <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm" wire:model="pMa_vitri" />
-                        <x-input-error for="pMa_vitri" class="mt-1" />
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">TK vật tư</label>
+                    <label class="text-right text-sm text-gray-700">Mã TKVT</label>
                     <div class="col-span-2">
                         <livewire:catalog::component.input-taikhoan wire:model="pTk_vt" />
                         <x-input-error for="pTk_vt" class="mt-1" />
@@ -79,15 +88,20 @@
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Mã lô</label>
                     <div class="col-span-2">
-                        <input class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm" wire:model="pMa_lo" />
+                        <input class="w-full max-w-[200px] rounded-md border-gray-300 py-1 text-sm shadow-sm" wire:model="pMa_lo" />
                         <x-input-error for="pMa_lo" class="mt-1" />
                     </div>
+                </div>
+
+                {{-- Field form gốc có nhưng ảnh chưa hiện --}}
+                <div class="hidden">
+                    <input wire:model="pMa_vitri" />
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4">
                     <label class="text-right text-sm text-gray-700">Đơn vị tính</label>
                     <div class="col-span-2">
-                        <x-select class="w-full rounded-md border-gray-300 py-1 text-sm shadow-sm" wire:model="pDVT"
+                        <x-select class="w-full max-w-[200px] rounded-md border-gray-300 py-1 text-sm shadow-sm" wire:model="pDVT"
                             :options="[
                                 '0' => 'Đơn vị tính kho',
                                 '1' => 'Đơn vị tính mua',
@@ -98,25 +112,21 @@
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4">
-                    <label class="text-right text-sm text-gray-700">Ngoại tệ</label>
-                    <div class="col-span-2 inline-flex items-center text-sm text-gray-700">
-                        <x-input-switch wire:model="pNgoai_te" />
-                        <span class="pl-2">In theo ngoại tệ</span>
+                    <span></span>
+                    <div class="col-span-2 space-y-2 text-sm text-gray-700">
+                        <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" wire:model="pQuaToiThieu" value="1" class="rounded text-blue-600" />
+                            <span>Tồn nhỏ hơn mức tối thiểu</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" wire:model="pQuaToiDa" value="1" class="rounded text-blue-600" />
+                            <span>Tồn lớn hơn mức tối đa</span>
+                        </label>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-3 items-center gap-4">
-                    <span></span>
-                    <div class="col-span-2 space-y-2 text-sm text-gray-700">
-                        <label class="inline-flex items-center">
-                            <x-input-switch wire:model="pQuaToiThieu" />
-                            <span class="pl-2">Tồn nhỏ hơn mức tối thiểu</span>
-                        </label>
-                        <label class="inline-flex items-center">
-                            <x-input-switch wire:model="pQuaToiDa" />
-                            <span class="pl-2">Tồn lớn hơn mức tối đa</span>
-                        </label>
-                    </div>
+                <div class="hidden">
+                    <input type="checkbox" wire:model="pNgoai_te" value="1" />
                 </div>
 
                 <div class="grid grid-cols-3 items-center gap-4 pt-1">
