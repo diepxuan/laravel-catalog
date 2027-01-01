@@ -23,5 +23,5 @@ namespace Diepxuan\Catalog\Http\Livewire\In\Rpt;
 class Inrptcd01142035 extends Inrptcd01
 {
     /** loai bao cao — mau 02 (par0 rong trong sysReportInfo). */
-    public string $pLoai_bc = '';
+    public string $pLoai_bc = '2';
 }

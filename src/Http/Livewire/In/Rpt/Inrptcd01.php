@@ -16,16 +16,19 @@ use Illuminate\Contracts\View\View;
  */
 class Inrptcd01 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
+    public string $pNgay1 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pNgay2 = '';
 
     /** Loại báo cáo: chi tiết / tổng hợp. */
-    public string $pLoai_bc = '';
+    /** Loai bao cao (mau) — SP SUBSTRING(@pLoai_bc,1,1): 1/2 cong theo nhom,
+     *  3 phan loai 1/2/3, 4 theo tai khoan, 5 kho & vi tri, 6 theo lo. */
+    public string $pLoai_bc = '1';
 
     public string $pMa_vt = '';
 
-    public string $pTk_vt = '1561';
+    /** Ma TKVT — ảnh SimbaERP để TRỐNG (form gốc không set default). */
+    public string $pTk_vt = '';
 
     public string $pMa_nhvt = '';
 
@@ -48,10 +51,17 @@ class Inrptcd01 extends AbstractReport
     /** Đơn vị tính: 0 = gốc, 1 = nhỏ nhất, 2 = lớn nhất. */
     public string $pDVT = '0';
 
-    public string $pPSDC = '';
+    /** PS dieu chuyen — mac dinh '1' (anh TICK + form goc ChkPsdc.Checked = true). */
+    public string $pPSDC = '1';
 
     /** Ngoại tệ: 0 = VND, 1 = ngoại tệ. */
     public string $pNgoai_te = '0';
+
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'TỔNG HỢP NHẬP XUẤT TỒN';
 
     protected function spClass(): string
     {
@@ -83,6 +93,24 @@ class Inrptcd01 extends AbstractReport
             'pPSDC' => trim($this->pPSDC),
             'pNgoai_te' => $this->pNgoai_te,
         ];
+    }
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
     }
 
     public function render(): View
