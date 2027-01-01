@@ -39,7 +39,7 @@
                     <label class="text-right text-sm text-gray-700">Tài khoản</label>
                     <div class="col-span-2">
                         <input type="text" class="w-full rounded-md border-gray-300 px-2 py-1 text-sm shadow-sm focus:border-blue-500 focus:ring-blue-500"
-                            wire:model="pTk" placeholder="441" />
+                            wire:model="pTk" placeholder="441,341" />
                         <x-input-error for="pTk" class="mt-1" />
                     </div>
                 </div>

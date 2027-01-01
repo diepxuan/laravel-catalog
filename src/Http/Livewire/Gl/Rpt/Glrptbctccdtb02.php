@@ -38,7 +38,12 @@ class Glrptbctccdtb02 extends Component
 
     public ?string $pNgay_ct2 = null;
 
-    public ?string $pTk = '441';
+    /**
+     * Tài khoản (tiền tố, nhiều TK phân cách dấu phẩy).
+     * Form gốc `txtTk.Text = MyMenuInfo.par1` — menu 02.55.02 có `par1 = '441,341'`
+     * (xác nhận `sysMenu`). Trước đây để `'441'` → SP trả **0 dòng** (lọc thiếu).
+     */
+    public ?string $pTk = '441,341';
 
     public ?string $errorMessage = null;
 
@@ -153,6 +158,27 @@ class Glrptbctccdtb02 extends Component
             'rows' => $this->rows,
             'columns' => $this->columns,
         ]);
+    }
+
+    /**
+     * Nhan cot tieng Viet lay tu sysReportResx (menu 02.55.02, mau 01).
+     *
+     * 🔑 BUG ĐÃ SỬA (2026-12-26): view gọi `$this->columnLabel($column)` nhưng
+     * component này kế thừa `Livewire\Component` (KHÔNG phải `AbstractReport`)
+     * → **BadMethodCallException 500** ngay khi có dữ liệu (trang chỉ render
+     * được khi `$rows === []`). Đã thêm method dùng `ReportColumnLabels`.
+     */
+    public function columnLabel(string $column): string
+    {
+        static $labels = null;
+
+        if (null === $labels) {
+            $labels = \Diepxuan\Catalog\Services\ReportColumnLabels::for('02.55.02', '01');
+        }
+
+        return $labels[$column]
+            ?? $labels[mb_strtolower($column)]
+            ?? $column;
     }
 
     public function displayValue(mixed $value): string
