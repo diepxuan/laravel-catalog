@@ -16,8 +16,8 @@ use Illuminate\Contracts\View\View;
  *
  * SP asGLRptNKC03 = "Sổ nhật ký thu/chi tiền - Hình thức NKC", dùng CHUNG
  * cho cả thu và chi. Sự khác biệt nằm ở tham số:
- *   - @pTk_List   -> g.tk     (tài khoản CÓ)
- *   - @pTkdu_List -> g.tk_du  (tài khoản NỢ) — theo giao diện chi tiền
+ *   - @pTk_List   -> g.tk     (cột `tk_no` = TK NỢ)
+ *   - @pTkdu_List -> g.tk_du  (cột `tk_co` = TK CÓ) — theo giao diện chi tiền
  *                               mặc định '111,112'
  *
  * Giao diện SimbaERP (frmGLRptNKC03, tab "Sổ nhật ký chi tiền"):
@@ -30,10 +30,10 @@ class Glrptnkc03042011 extends AbstractReport
 
     public ?string $pNgay2 = null;
 
-    /** Tài khoản NỢ (g.tk_du). */
+    /** Tài khoản NỢ (g.tk -> cột `tk_no`). */
     public string $pTk_List = '';
 
-    /** Tài khoản CÓ (g.tk) — theo giao diện chi tiền mặc định 111,112. */
+    /** Tài khoản CÓ (g.tk_du -> cột `tk_co`) — theo ảnh chi tiền mặc định 111,112. */
     public string $pTkdu_List = '111,112';
 
     public string $pMa_Bp = '';
