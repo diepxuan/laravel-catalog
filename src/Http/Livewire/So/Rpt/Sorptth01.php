@@ -10,72 +10,86 @@ use Illuminate\Contracts\View\View;
 
 /**
  * SORptTH01 — 34 tham so.
+ *
+ * 🔑 BUG ĐÃ SỬA (2026-12-26) — payload gửi **2 key trùng tên khác HOA/thường**:
+ *   - `pMa_NT` (đúng tham số SP `@pMa_NT`) VÀ `pMa_nt` (chỉ khác hoa/thường)
+ *   - SQL Server **case-insensitive** → `@pMa_nt = NULL` ghi đè `@pMa_NT` →
+ *     SP trả **0 dòng** dù kỳ có dữ liệu (test 145 dòng khi bỏ `pMa_nt`).
+ *   - `pSysMsg1`, `ParamDefines` KHÔNG phải tham số SP (nội bộ SP) → đã bỏ.
+ *
+ * Giao diện theo ảnh `sorptth01-tong-hop-ban-hang-loc.webp`:
+ *   Mẫu báo cáo | Tiêu đề `TỔNG HỢP HÓA ĐƠN BÁN HÀNG` | Kỳ báo cáo (tháng 12)
+ *   | Loại phiếu (`Hoá đơn bán hàng`) | Mã khách hàng | P.Loại KH1/2/3
+ *   | Mã hợp đồng | Nhóm hợp đồng | Mã vật tư | Mã nhóm vật tư | Mã bộ phận
+ *   | Mã NVKD | Hình thức TT | Mã kho | Mã lô | Mã SPCT | Mã ngoại tệ
+ *   + radio VND/Ngoại tệ.
  */
 class Sorptth01 extends AbstractReport
 {
-    public ?string $pNgay1 = null;
+    public string $pNgay1 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pNgay2 = '';
 
-    public ?string $pMa_kh = null;
+    public string $pMa_kh = '';
 
-    public ?string $pMa_nhkh = null;
+    public string $pMa_nhkh = '';
 
-    public ?string $pMa_plkh1 = null;
+    public string $pMa_plkh1 = '';
 
-    public ?string $pMa_plkh2 = null;
+    public string $pMa_plkh2 = '';
 
-    public ?string $pMa_plkh3 = null;
+    public string $pMa_plkh3 = '';
 
-    public ?string $pMa_plvt1 = null;
+    public string $pMa_plvt1 = '';
 
-    public ?string $pMa_plvt2 = null;
+    public string $pMa_plvt2 = '';
 
-    public ?string $pMa_plvt3 = null;
+    public string $pMa_plvt3 = '';
 
-    public ?string $pMa_hd = null;
+    public string $pMa_hd = '';
 
-    public ?string $pMa_nhhd = null;
+    public string $pMa_nhhd = '';
 
-    public ?string $pMa_kho = null;
+    public string $pMa_kho = '';
 
-    public ?string $pMa_vt = null;
+    public string $pMa_vt = '';
 
-    public ?string $pMa_nhvt = null;
+    public string $pMa_nhvt = '';
 
-    public ?string $pHang_ban = null;
+    public string $pHang_ban = '';
 
-    public ?string $pkhuyen_mai = null;
+    public string $pkhuyen_mai = '';
 
-    public ?string $pTra_ck = null;
+    public string $pTra_ck = '';
 
-    public ?string $pTra_lai = null;
+    public string $pTra_lai = '';
 
-    public ?string $pMa_NT = null;
+    public string $pMa_NT = '';
 
-    public ?string $pMa_ct = null;
+    public string $pMa_ct = '';
 
-    public ?string $pTrang_thai = null;
+    public string $pTrang_thai = '';
 
-    public ?string $pMa_lo = null;
+    public string $pMa_lo = '';
 
-    public ?string $pMa_vitri = null;
+    public string $pMa_vitri = '';
 
-    public ?string $pMa_httt = null;
+    public string $pMa_httt = '';
 
-    public ?string $pMa_TT = null;
+    public string $pMa_TT = '';
 
-    public ?string $pMa_bp = null;
+    public string $pMa_bp = '';
 
-    public ?string $pMa_nvkd = null;
+    public string $pMa_nvkd = '';
 
-    public ?string $pMa_spct = null;
+    public string $pMa_spct = '';
 
-    public ?string $pSysMsg1 = null;
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
 
-    public ?string $ParamDefines = null;
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'TỔNG HỢP HÓA ĐƠN BÁN HÀNG';
 
-    public ?string $pMa_nt = null;
 
     protected function spClass(): string
     {
@@ -118,11 +132,26 @@ class Sorptth01 extends AbstractReport
             'pMa_bp' => $this->pMa_bp,
             'pMa_nvkd' => $this->pMa_nvkd,
             'pMa_spct' => $this->pMa_spct,
-            'pSysMsg1' => $this->pSysMsg1,
-            'ParamDefines' => $this->ParamDefines,
             'pMa_Cty' => (string) \CatalogService::company()->id,
-            'pMa_nt' => $this->pMa_nt,
         ];
+    }
+
+    public function mount(?string $module = null, ?string $kind = null, ?string $slug = null): void
+    {
+        parent::mount($module, $kind, $slug);
+
+        $this->syncTimer();
+    }
+
+    /**
+     * Dong bo ky bao cao tu bo chon ky (component.timer).
+     */
+    private function syncTimer(): void
+    {
+        $timer = \CatalogService::timer();
+
+        $this->pNgay1 = (string) ($timer['from'] ?? now()->startOfMonth()->toDateString());
+        $this->pNgay2 = (string) ($timer['to'] ?? now()->toDateString());
     }
 
     public function render(): View

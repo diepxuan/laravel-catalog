@@ -22,5 +22,5 @@ namespace Diepxuan\Catalog\Http\Livewire\So\Rpt;
 class Sorptth01062008 extends Sorptth01
 {
     /** Loai phieu/bao cao mac dinh — sysReportInfo.par0 cua mau 03. */
-    public ?string $pMa_ct = 'SO3';
+    public string $pMa_ct = 'SO3';
 }
