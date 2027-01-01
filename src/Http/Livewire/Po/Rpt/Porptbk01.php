@@ -9,7 +9,35 @@ use Diepxuan\Simba\StoredProcedures\AsPORptBK01;
 use Illuminate\Contracts\View\View;
 
 /**
- * PORptBK01 — 29 tham so (da bo system params).
+ * Bảng kê mua hàng (PORptBK01, menu 10.20.02 / 35 / 38 / 41 / 44).
+ *
+ * Giao diện SimbaERP (ảnh `porptbk01-bang-ke-mua-hang.webp` + form gốc
+ * `frmPORptBK01.cs`):
+ *   Mẫu báo cáo `1. Bảng kê hóa đơn mua hàng trong nước`
+ *   | Tiêu đề `BẢNG KÊ HÓA ĐƠN MUA HÀNG TRONG NƯỚC`
+ *   | Kỳ báo cáo (tháng 1 + 01/01–31/01/2026) | **Chứng từ số → Đến số**
+ *   | **Loại phiếu** (`Hoá đơn mua hàng trong nước` = PO3)
+ *   | **Mã NCC** | **P loại NCC1/2/3** | **Mã hợp đồng** | **Nhóm hợp đồng**
+ *   | **Hình thức TT** | **Mã kho** | **Mã lô** | **Mã phí** | **Mã SPCT**
+ *   | **Mã vật tư** | **Mã nhóm vật tư** | **Mã ngoại tệ** + radio VND/Ngoại tệ.
+ *
+ * ⚠️ BUG ĐÃ SỬA (2026-12-26):
+ *   - nhiều property `?string = null` → SP trả **0 dòng**; `''` → **232 dòng / 40 cột**
+ *     (PO3, kỳ 01/2026)
+ *   - thiếu Mẫu báo cáo / Tiêu đề
+ *   - 5 alias `?string $pMa_ct` → `string` (tránh PHP fatal 500)
+ *   - 18 label thô → nhãn tiếng Việt theo ảnh
+ *
+ * SP `asPORptBK01` — **29 tham số** (khớp payload 29): `@pMa_cty, @pNgay1, @pNgay2,
+ * @pTrang_thai, @pSoct1, @pSoct2, @pMa_kh, @pMa_nhkh, @pMa_vt, @pMa_nhvt,
+ * @pMa_kho, @pMa_vitri, @pMa_nvkd, @pMa_nt, @pMa_hd, @pMa_plkh1, @pMa_plkh2,
+ * @pMa_plkh3, @pMa_ct, @pMa_lo, @pMa_httt, @pMa_TT, @pMa_bp, @pMa_spct,
+ * @pMa_plvt1, @pMa_plvt2, @pMa_plvt3, @pMa_nhhd, @pMa_Phi`.
+ *
+ * 5 menu cùng DLL, khác `sysReportInfo.par0` (loại phiếu):
+ *   10.20.02 mau 04 par0=**PO3** · 05 par0=**PO7** · 06 par0=**PO6** · 07 par0=**PO4**
+ *   · 08 par0=**PO5** → 5 alias `Porptbk01102002/35/38/41/44` đã set `pMa_ct`.
+ *   Menu 10.20.35/38/41/44 = nhập khẩu / dịch vụ / chi phí / xuất trả NCC.
  */
 class Porptbk01 extends AbstractReport
 {
@@ -30,29 +58,29 @@ class Porptbk01 extends AbstractReport
      * Cac tham so con lai (pMa_kh, pMa_vt, pMa_nhvt, pMa_hd, pMa_plkh1..3,
      * pMa_nhhd) an toan voi ca null va '' (SP dung LIKE tren cot khac).
      */
-    public ?string $pNgay1 = null;
+    public string $pNgay1 = '';
 
-    public ?string $pNgay2 = null;
+    public string $pNgay2 = '';
 
-    public ?string $pTrang_thai = '';
+    public string $pTrang_thai = '';
 
-    public ?string $pSoct1 = null;
+    public string $pSoct1 = '';
 
-    public ?string $pSoct2 = null;
+    public string $pSoct2 = '';
 
-    public ?string $pMa_kh = null;
+    public string $pMa_kh = '';
 
-    public ?string $pMa_nhkh = null;
+    public string $pMa_nhkh = '';
 
-    public ?string $pMa_vt = null;
+    public string $pMa_vt = '';
 
-    public ?string $pMa_nhvt = null;
+    public string $pMa_nhvt = '';
 
-    public ?string $pMa_kho = '';
+    public string $pMa_kho = '';
 
-    public ?string $pMa_vitri = null;
+    public string $pMa_vitri = '';
 
-    public ?string $pMa_nvkd = null;
+    public string $pMa_nvkd = '';
 
 
     /**
@@ -67,15 +95,15 @@ class Porptbk01 extends AbstractReport
      * SP loc: AND p.ma_nt LIKE @pMa_nt + '%'
      *   '' -> tat ca ngoai te | 'VND' -> chi VND (dung mac dinh SimbaERP).
      */
-    public ?string $pMa_nt = 'VND';
+    public string $pMa_nt = 'VND';
 
-    public ?string $pMa_hd = null;
+    public string $pMa_hd = '';
 
-    public ?string $pMa_plkh1 = null;
+    public string $pMa_plkh1 = '';
 
-    public ?string $pMa_plkh2 = null;
+    public string $pMa_plkh2 = '';
 
-    public ?string $pMa_plkh3 = null;
+    public string $pMa_plkh3 = '';
 
     /**
      * Loai phieu mac dinh — lay tu sysReportInfo.par0 cua mau isdefault=1.
@@ -84,27 +112,33 @@ class Porptbk01 extends AbstractReport
      * -> tu dong chon "Hoa don mua hang trong nuoc".
      * Menu 10.20.20 (BK03): par0='' -> giu null (Tat ca).
      */
-    public ?string $pMa_ct = 'PO3';
+    public string $pMa_ct = 'PO3';
 
-    public ?string $pMa_lo = '';
+    public string $pMa_lo = '';
 
-    public ?string $pMa_httt = '';
+    public string $pMa_httt = '';
 
-    public ?string $pMa_TT = null;
+    public string $pMa_TT = '';
 
-    public ?string $pMa_bp = '';
+    public string $pMa_bp = '';
 
-    public ?string $pMa_spct = '';
+    public string $pMa_spct = '';
 
-    public ?string $pMa_plvt1 = null;
+    public string $pMa_plvt1 = '';
 
-    public ?string $pMa_plvt2 = null;
+    public string $pMa_plvt2 = '';
 
-    public ?string $pMa_plvt3 = null;
+    public string $pMa_plvt3 = '';
 
-    public ?string $pMa_nhhd = null;
+    public string $pMa_nhhd = '';
 
-    public ?string $pMa_Phi = '';
+    public string $pMa_Phi = '';
+
+    /** Mẫu báo cáo (sysReportInfo.ma_mau). */
+    public ?string $pMau = '01';
+
+    /** Tiêu đề báo cáo — theo ảnh SimbaERP. */
+    public string $pTieu_de = 'BẢNG KÊ HÓA ĐƠN MUA HÀNG TRONG NƯỚC';
 
     protected function spClass(): string
     {

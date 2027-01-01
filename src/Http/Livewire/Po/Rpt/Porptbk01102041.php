@@ -32,5 +32,5 @@ class Porptbk01102041 extends Porptbk01
      *      10.20.38 mau 06 -> PO6 | 10.20.41 mau 07 -> PO4
      *      10.20.44 mau 08 -> PO5
      */
-    public ?string $pMa_ct = 'PO4';
+    public string $pMa_ct = 'PO4';
 }
