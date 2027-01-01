@@ -1,42 +1,159 @@
+{{-- Tổng hợp chi phí mua hàng — menu 10.20.12 (PORptTH03).
+     Thứ tự field theo ảnh SimbaERP `porptth03-tong-hop-chi-phi.webp`
+     + form gốc frmPORptTH03.cs:
+     Mẫu báo cáo | Tiêu đề | Kỳ báo cáo | Chứng từ số - Đến số
+     | Mã nhà cung cấp | P loại NCC1/2/3 | Mã hợp đồng | Nhóm hợp đồng
+     | Hình thức TT | Điều khoản TT | Mã kho | Mã lô | Mã vị trí | Mã phí
+     | Mã SPCT | Mã vật tư | Mã nhóm vật tư | Mã ngoại tệ + radio VND/Ngoại tệ. --}}
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kỳ báo cáo</h4>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mẫu báo cáo</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMau" placeholder="01" />
+    </div>
+</div>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pNgay1</label><div class="col-span-2"><x-input-date class="w-full max-w-[200px] px-2 py-1 text-sm" wire:model="pNgay1" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pNgay2</label><div class="col-span-2"><x-input-date class="w-full max-w-[200px] px-2 py-1 text-sm" wire:model="pNgay2" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Tiêu đề</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[440px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pTieu_de" />
+    </div>
+</div>
+
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Kỳ báo cáo</label>
+    <div class="col-span-2">
+        @livewire('catalog::component.timer', key('porptth03-timer'))
+        <x-input-error for="pNgay1" class="mt-1" />
+        <x-input-error for="pNgay2" class="mt-1" />
+    </div>
+</div>
+
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Chứng từ số</label>
+    <div class="col-span-2 flex items-center gap-2">
+        <input type="text" class="w-full max-w-[160px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSoct1" />
+        <span class="text-sm text-gray-500">Đến số</span>
+        <input type="text" class="w-full max-w-[160px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pSoct2" />
+    </div>
+</div>
 
 <h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Nhà cung cấp</h4>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_ncc</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_ncc" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_nh_ncc</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_nh_ncc" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pPl_ncc1</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pPl_ncc1" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pPl_ncc2</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pPl_ncc2" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pPl_ncc3</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pPl_ncc3" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã nhà cung cấp</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-khachhang mode="nhacungcap" wire:model="pMa_kh" />
+        <x-input-error for="pMa_kh" class="mt-1" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">P loại NCC1</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_plkh1" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">P loại NCC2</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_plkh2" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">P loại NCC3</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_plkh3" />
+    </div>
+</div>
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Hợp đồng</h4>
+<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Hợp đồng và thanh toán</h4>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_hd</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_hd" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_nhhd</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_nhhd" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã hợp đồng</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_hd" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Nhóm hợp đồng</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_nhhd" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Hình thức TT</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-httt module-id="PO" wire:model="pMa_httt" placeholder="Chọn hình thức thanh toán" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Điều khoản TT</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_TT" />
+    </div>
+</div>
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Vật tư</h4>
+<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Vật tư và kho</h4>
 
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_vtri</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_vtri" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_vt</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_vt" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_Plvt1</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Plvt1" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_Plvt2</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Plvt2" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_plvt3</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_plvt3" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_spct</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_spct" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã kho</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-indmkho wire:model="pMa_kho" />
+        <x-input-error for="pMa_kho" class="mt-1" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã lô</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_lo" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã vị trí</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_vitri" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã phí</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Phi" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã SPCT</label>
+    <div class="col-span-2">
+        <input type="text" class="w-full max-w-[200px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_spct" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã vật tư</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-indmvt wire:model="pMa_vt" />
+        <x-input-error for="pMa_vt" class="mt-1" />
+    </div>
+</div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã nhóm vật tư</label>
+    <div class="col-span-2">
+        <livewire:catalog::component.input-indmnhvt wire:model="pMa_nhvt" />
+        <x-input-error for="pMa_nhvt" class="mt-1" />
+    </div>
+</div>
 
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Kho và điều kiện khác</h4>
-
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_kho</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_kho" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_Nt</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_Nt" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMA_HTTT</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMA_HTTT" /></div></div>
-
-<h4 class="border-t border-gray-200 pt-2 text-sm font-semibold text-gray-800">Điều kiện khác</h4>
-
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMa_nh_vt</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMa_nh_vt" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMaLo</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMaLo" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMaPhi</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMaPhi" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pMA_DKTT</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pMA_DKTT" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pCT1</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pCT1" /></div></div>
-<div class="grid grid-cols-3 items-center gap-4"><label class="text-right text-sm text-gray-700">pCT2</label><div class="col-span-2"><input type="text" class="w-full max-w-[260px] rounded-md border-gray-300 px-2 py-1 text-sm" wire:model="pCT2" /></div></div>
+<div class="grid grid-cols-3 items-center gap-4">
+    <label class="text-right text-sm text-gray-700">Mã ngoại tệ</label>
+    <div class="col-span-2 flex flex-wrap items-center gap-4">
+        <input type="text" class="w-full max-w-[120px] rounded-md border-gray-300 px-2 py-1 text-sm disabled:bg-gray-100 disabled:text-gray-400" wire:model="pMa_Nt" :disabled="$wire.pLoaiNt === 'VND'" />
+        <span class="flex items-center gap-3 text-sm text-gray-700">
+            <label class="inline-flex items-center gap-1">
+                <input type="radio" wire:model.live="pLoaiNt" value="VND" class="text-blue-600" />
+                VND
+            </label>
+            <label class="inline-flex items-center gap-1">
+                <input type="radio" wire:model.live="pLoaiNt" value="NT" class="text-blue-600" />
+                Ngoại tệ
+            </label>
+        </span>
+    </div>
+</div>
